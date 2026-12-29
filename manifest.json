@@ -1,0 +1,46 @@
+{
+  "id": "BiteRate",
+  "name": "BiteRate",
+  "short_name": "Сканер",
+  "description": "Офлайн-сканер штрих-кодов: оценка 1–5, заметка и экспорт в CSV. Все данные хранятся на устройстве.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "categories": ["productivity", "utilities", "shopping"],
+  "icons": [
+    { 
+      "src": "assets/icon.svg", 
+      "sizes": "any", 
+      "type": "image/svg+xml", 
+      "purpose": "any" 
+    },
+    { 
+      "src": "assets/icon.svg", 
+      "sizes": "any", 
+      "type": "image/svg+xml", 
+      "purpose": "maskable" 
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "История товаров",
+      "short_name": "История",
+      "description": "Открыть список оценённых товаров",
+      "url": "./index.html?view=history",
+      "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Экспорт в CSV",
+      "short_name": "CSV",
+      "description": "Выгрузить products.csv",
+      "url": "./index.html?view=data",
+      "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}
