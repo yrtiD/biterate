@@ -1,6 +1,6 @@
 ```javascript
 /* service-worker.js — офлайн-кэш Local Product Scanner v2 */
-const VERSION = 'lps-v2.0.3';
+const VERSION = 'lps-v2.0.4';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 
