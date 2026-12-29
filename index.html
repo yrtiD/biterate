@@ -1,35 +1,23 @@
-
-                        <!DOCTYPE html>
-                        <html lang="en">
-                        <head>
-                            <meta charset="UTF-8">
-                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              <style>
-                body {
-                  background-color: white; /* Ensure the iframe has a white background */
-                }
-
-                
-              </style>
-                        </head>
-                        <body>
-                            <!-- index.html · BiteRate v3.1.0 · PWA (разметка + стили + логика в одном файле) -->
+<!-- index.html · BiteRate v3.2.0 · PWA (разметка + стили + логика в одном файле)
+     Новое: корректное поведение клавиатуры iOS (лист поднимается над клавиатурой,
+     страница не «съезжает»), автозаполнение бренда и названия из Open Food Facts
+     с подтверждением «Оставить / Заполнить вручную». -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <title>BiteRate</title>
-<meta name="description" content="BiteRate — офлайн-сканер штрих-кодов: категории, бренд, название, оценка 1–5, комментарий и экспорт в CSV. Все данные остаются на устройстве.">
+<meta name="description" content="BiteRate — офлайн-сканер штрих-кодов: категории, бренд, название, оценка 1–5, комментарий и экспорт в CSV. Автозаполнение из Open Food Facts по желанию.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BiteRate">
 <meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=311" id="appleIcon">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
@@ -58,6 +46,7 @@
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
   --tab:64px;
+  --kb:0px; /* высота клавиатуры; лист встаёт НАД ней, а не сжимается в центр */
 }
 /* ═══════════ TOKENS · НОЧЬ (по системной настройке) ═══════════ */
 @media (prefers-color-scheme: dark){
@@ -89,7 +78,7 @@ body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);o
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 h1,h2,h3,h4,p,pre,ul{margin:0}
 ul{list-style:none;padding:0}
 b{font-weight:650}
@@ -450,24 +439,31 @@ b{font-weight:650}
 .scan-error-card p{font-size:12.5px;color:rgba(255,255,255,.66);line-height:1.6;margin-bottom:20px}
 .scan-error-card .btn{margin-bottom:8px}
 
-/* ═══════════ SHEETS ═══════════ */
+/* ═══════════ SHEETS · КЛАВИАТУРА ═══════════
+   Лист прижат к НИЗУ ВИДИМОЙ ОБЛАСТИ НАД КЛАВИАТУРОЙ (bottom:--kb),
+   высота приложения (--vph) при открытой клавиатуре НЕ уменьшается. */
 .scrim{position:absolute;inset:0;z-index:65;background:var(--scrim);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:fade .28s var(--ease) backwards}
 .scrim.out{animation:fadeOut .26s var(--ease) forwards}
 @keyframes fadeOut{to{opacity:0}}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:70;display:flex;flex-direction:column;
-  max-height:calc(var(--vph,100dvh) - 44px);background:var(--paper);border-radius:28px 28px 0 0;
+.sheet{position:absolute;left:0;right:0;bottom:var(--kb,0px);z-index:70;display:flex;flex-direction:column;
+  max-height:calc(var(--vph,100dvh) - var(--kb,0px) - 44px);background:var(--paper);border-radius:28px 28px 0 0;
   border-top:1px solid var(--hair);box-shadow:var(--sh-3);padding-bottom:calc(env(safe-area-inset-bottom) + 8px);
-  animation:sheetIn .46s var(--ease) backwards}
+  animation:sheetIn .46s var(--ease) backwards;
+  transition:bottom .24s var(--ease),max-height .24s var(--ease)}
+.app.kb-open .sheet{padding-bottom:8px;border-radius:20px 20px 0 0}
 .sheet.out{animation:sheetOut .28s var(--ease) forwards}
 @keyframes sheetIn{from{transform:translateY(103%)}to{transform:none}}
 @keyframes sheetOut{to{transform:translateY(103%)}}
-.sheet-tall{height:calc(var(--vph,100dvh) - 44px)}
+.sheet-tall{height:calc(var(--vph,100dvh) - var(--kb,0px) - 44px)}
 .handle{width:38px;height:4px;border-radius:99px;background:var(--grab);margin:9px auto 2px;flex:none}
+.app.kb-open .handle{margin-top:6px}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px 12px;border-bottom:1px solid var(--hair);flex:none}
 .sheet-head h3{font-size:17px;font-weight:680;letter-spacing:-.025em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet-head h3.is-code,#detailTitle{font-family:var(--mono);font-size:15px;letter-spacing:.06em;font-weight:600}
 .sheet-body{padding:16px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .sheet-foot{padding:12px 16px 6px;border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:6px;flex:none}
+.app.kb-open .sheet-foot{padding-top:8px}
+.app.kb-open .sheet-foot .btn-ghost{display:none} /* «Отмена» не нужна над клавиатурой — есть крестик */
 .code-box{border:1px solid var(--hair);border-radius:var(--r-card);padding:13px 14px;background:var(--paper-2)}
 .code-line{display:flex;align-items:center;gap:8px;margin-top:6px}
 .code-input{flex:1;min-width:0;border:0;background:none;font-family:var(--mono);font-size:19px;letter-spacing:.06em;font-weight:500;padding:0;outline:0}
@@ -527,6 +523,29 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 .help-sec h4{font-size:15px;letter-spacing:-.02em;margin:7px 0 6px;font-weight:650}
 .help-sec p{font-size:12.5px;color:var(--muted);line-height:1.65}
 
+/* ═══════════ OPEN FOOD FACTS ═══════════ */
+.off-box{margin-top:14px;border:1px solid var(--hair);border-radius:var(--r-card);background:var(--paper-2);
+  padding:12px 14px;animation:rise .34s var(--ease) backwards}
+.off-box.is-found{border-color:var(--ink)}
+.off-head{display:flex;align-items:center;gap:8px;min-width:0}
+.off-logo{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;border:1px solid var(--hair);
+  border-radius:6px;padding:3px 6px;color:var(--muted);flex:none;background:var(--paper)}
+.off-head b{font-size:12.5px;font-weight:650;letter-spacing:-.01em;flex:1;min-width:0}
+.off-head .icon-btn{margin:-4px -6px -4px 0}
+.off-line{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted)}
+.spin{width:14px;height:14px;border-radius:99px;border:2px solid var(--hair);border-top-color:var(--ink);
+  animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.off-data{margin-top:10px;border-top:1px solid var(--hair-2)}
+.off-data .kv{padding:7px 0;font-size:12px}
+.off-data .kv b{font-weight:600;white-space:normal;text-align:right}
+.off-q{font-size:12px;color:var(--muted);margin-top:10px}
+.off-box .btn-row{margin-top:10px}
+.off-box .btn-row .btn{width:auto}
+.off-src{display:block;font-size:9.5px;color:var(--muted-2);margin-top:9px;letter-spacing:.03em}
+.off-actions{display:flex;gap:8px;margin-top:10px}
+.off-actions .btn{width:auto;flex:1}
+
 /* ═══════════ CONFIRM / TOASTS ═══════════ */
 .confirm{position:absolute;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:var(--scrim);
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .22s var(--ease) backwards}
@@ -536,7 +555,8 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 .confirm-card h3{font-size:18px;letter-spacing:-.025em;margin-bottom:8px}
 .confirm-card p{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:18px}
 .toasts{position:absolute;left:14px;right:14px;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 16px);z-index:100;
-  display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  display:flex;flex-direction:column;gap:8px;pointer-events:none;transition:bottom .24s var(--ease)}
+.app.kb-open .toasts{bottom:calc(var(--kb,0px) + 14px)}
 .toast{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border-radius:var(--r-pill);padding:12px 16px;
   box-shadow:0 14px 34px -12px rgba(0,0,0,.7);pointer-events:auto;animation:toastIn .4s var(--ease) backwards}
 .toast.out{animation:toastOut .3s var(--ease) forwards}
@@ -577,8 +597,8 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   .main{padding-bottom:calc(var(--tab) + 34px)}
   .scan-top{top:18px}
   .scan-bottom{bottom:26px}
-  .sheet{padding-bottom:12px;max-height:calc(100% - 30px)}
-  .sheet-tall{height:calc(100% - 30px)}
+  .sheet{padding-bottom:12px;max-height:calc(100% - var(--kb,0px) - 30px)}
+  .sheet-tall{height:calc(100% - var(--kb,0px) - 30px)}
   .toasts{bottom:calc(var(--tab) + 26px)}
 }
 @media (max-width:360px){
@@ -629,6 +649,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.6"/></symbol>
   <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4.5h12v16l-6-4.2-6 4.2v-16Z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></symbol>
 </svg>
 
 <div class="grain" aria-hidden="true"></div>
@@ -637,12 +658,12 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   <aside class="stage" aria-hidden="true">
     <div class="stage-mark"><svg class="ic"><use href="#i-bars"/></svg><span>BITERATE</span></div>
     <h1 class="stage-title">Сканируйте.<br>Оценивайте.<br>Выгружайте.</h1>
-    <p class="stage-lead">BiteRate — автономный сканер штрих-кодов для iPhone. Дерево категорий, бренд, название, оценка 1–5, комментарий и выгрузка <b>products.csv</b> — всё считается и хранится прямо на устройстве.</p>
+    <p class="stage-lead">BiteRate — автономный сканер штрих-кодов для iPhone. Дерево категорий, бренд и название из Open Food Facts, оценка 1–5, комментарий и выгрузка <b>products.csv</b> — всё хранится прямо на устройстве.</p>
     <ul class="stage-list">
       <li><span>01</span> Offline-first PWA · установка на экран «Домой»</li>
       <li><span>02</span> EAN-13 · EAN-8 · UPC-A · CODE-128 · QR</li>
-      <li><span>03</span> редактируемое дерево категорий товаров</li>
-      <li><span>04</span> ни сервера, ни внешних API, ни трекеров</li>
+      <li><span>03</span> автозаполнение из Open Food Facts — с вашим подтверждением</li>
+      <li><span>04</span> редактируемое дерево категорий товаров</li>
     </ul>
     <div class="stage-code" id="stageCode"><div class="stage-beam"></div><div id="stageBarcode"></div></div>
     <p class="stage-foot">Откройте эту страницу в Safari на iPhone → «Поделиться» → «На экран „Домой“».</p>
@@ -718,7 +739,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
           <div class="mini-list" id="recentList"></div>
         </section>
 
-        <p class="foot-note" style="--i:5"><svg class="ic ic-xs"><use href="#i-lock"/></svg>Данные не покидают устройство. Никаких серверов, внешних API и аналитики.</p>
+        <p class="foot-note" style="--i:5"><svg class="ic ic-xs"><use href="#i-lock"/></svg>Оценки хранятся на устройстве. В Open Food Facts уходит только штрих-код — и только при включённом автозаполнении.</p>
       </section>
 
       <!-- ══ ИСТОРИЯ ══ -->
@@ -848,6 +869,10 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
         <section class="card" style="--i:4">
           <div class="card-head"><h3>Настройки</h3></div>
           <div class="field-row">
+            <span class="field-label">Автозаполнение из Open Food Facts<small>Бренд и название по штрих-коду. Отправляется только код, ответ кэшируется на устройстве</small></span>
+            <button class="switch is-on" id="offSwitch" role="switch" aria-checked="true" aria-label="Автозаполнение из Open Food Facts"><i></i></button>
+          </div>
+          <div class="field-row">
             <span class="field-label">Звук<small>Сигнал при считывании и сохранении</small></span>
             <button class="switch is-on" id="soundSwitch" role="switch" aria-checked="true" aria-label="Звук"><i></i></button>
           </div>
@@ -873,9 +898,10 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
         </section>
 
         <section class="card" style="--i:6">
-          <div class="card-head"><h3>Приложение</h3><span class="muted-xs">v3.1.0</span></div>
+          <div class="card-head"><h3>Приложение</h3><span class="muted-xs">v3.2.0</span></div>
           <div class="kv"><span>Тема</span><b id="themeVal">День · системная</b></div>
           <div class="kv"><span>Категории</span><b id="catCountVal">—</b></div>
+          <div class="kv"><span>Кэш Open Food Facts</span><b id="offCacheVal">0 кодов</b></div>
           <div class="kv"><span>Режим</span><b id="modeVal">Браузер</b></div>
           <div class="kv"><span>Офлайн-кэш</span><b id="swVal">—</b></div>
           <div class="kv"><span>Движок сканера</span><b id="engineVal">ZXing</b></div>
@@ -884,7 +910,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
           <button class="btn btn-ghost" id="helpBtn2"><svg class="ic"><use href="#i-info"/></svg>Инструкция по установке</button>
         </section>
 
-        <p class="foot-note" style="--i:7"><svg class="ic ic-xs"><use href="#i-lock"/></svg>Без бэкенда, без внешних API, без отслеживающих скриптов.</p>
+        <p class="foot-note" style="--i:7"><svg class="ic ic-xs"><use href="#i-lock"/></svg>Без бэкенда и без трекеров. Единственный внешний запрос — штрих-код в Open Food Facts, который можно отключить.</p>
       </section>
     </main>
 
@@ -953,11 +979,14 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
           </div>
           <div class="tag-row" id="rateTags"></div>
         </div>
+
+        <div class="off-box" id="offBox" hidden aria-live="polite"></div>
+
         <div class="prod-fields">
           <label class="field-label" for="rateBrand">Бренд</label>
-          <input class="input input-sm" id="rateBrand" type="text" maxlength="40" placeholder="Например: Простоквашино" autocomplete="off" autocapitalize="sentences">
+          <input class="input input-sm" id="rateBrand" type="text" maxlength="40" placeholder="Например: Простоквашино" autocomplete="off" autocapitalize="sentences" enterkeyhint="next">
           <label class="field-label" for="rateName">Наименование</label>
-          <input class="input input-sm" id="rateName" type="text" maxlength="80" placeholder="Например: Молоко 3,2 %, 930 мл" autocomplete="off" autocapitalize="sentences">
+          <input class="input input-sm" id="rateName" type="text" maxlength="80" placeholder="Например: Молоко 3,2 %, 930 мл" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
           <label class="field-label" for="rateCat">Категория</label>
           <div class="select-wrap">
             <select id="rateCat" aria-label="Категория товара"></select>
@@ -1025,9 +1054,9 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       </div>
       <div class="sheet-body">
         <label class="field-label" for="catName">Название <b class="req">*</b></label>
-        <input class="input input-sm" id="catName" type="text" maxlength="48" placeholder="Например: Рыба и морепродукты" autocomplete="off" autocapitalize="sentences">
+        <input class="input input-sm" id="catName" type="text" maxlength="48" placeholder="Например: Рыба и морепродукты" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
         <label class="field-label" for="catHint" style="margin-top:14px">Подсказка — что входит</label>
-        <input class="input input-sm" id="catHint" type="text" maxlength="160" placeholder="Например: креветки, кальмары, мидии…" autocomplete="off" autocapitalize="sentences">
+        <input class="input input-sm" id="catHint" type="text" maxlength="160" placeholder="Например: креветки, кальмары, мидии…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
         <label class="field-label" for="catParent" style="margin-top:14px">Раздел</label>
         <div class="select-wrap" style="margin-top:6px">
           <select id="catParent" aria-label="Родительский раздел"></select>
@@ -1053,7 +1082,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       </div>
       <div class="sheet-body">
         <label class="field-label" for="manualInput">Штрих-код</label>
-        <input class="input mono" id="manualInput" type="text" inputmode="numeric" autocomplete="off" placeholder="4607034780012" maxlength="14">
+        <input class="input mono" id="manualInput" type="text" inputmode="numeric" autocomplete="off" placeholder="4607034780012" maxlength="14" enterkeyhint="go">
         <div class="tag-row" id="manualTags"></div>
         <p class="muted-xs" style="margin-top:10px">EAN-13 — 13 цифр, EAN-8 — 8, UPC-A — 12. Пробелы и дефисы убираются автоматически.</p>
       </div>
@@ -1074,7 +1103,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       </div>
       <div class="sheet-body">
         <label class="field-label" for="viewName">Название</label>
-        <input class="input" id="viewName" type="text" maxlength="24" placeholder="Например: Любимое 5★" style="font-size:16px;letter-spacing:0">
+        <input class="input" id="viewName" type="text" maxlength="24" placeholder="Например: Любимое 5★" style="font-size:16px;letter-spacing:0" enterkeyhint="done">
         <p class="muted-xs" id="viewSummary" style="margin-top:12px"></p>
       </div>
       <div class="sheet-foot">
@@ -1096,18 +1125,20 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
           <p>iOS даёт доступ к камере только по HTTPS (или на localhost). Разместите файлы на GitHub Pages, Netlify или Vercel — это бесплатно. Без камеры работают ручной ввод и демо-скан.</p></div>
         <div class="help-sec"><span class="eyebrow">03 · День и ночь</span><h4>Тема — как в системе</h4>
           <p>BiteRate автоматически переключается между светлой и тёмной темой по настройке iPhone («Экран и яркость»). Переключение происходит мгновенно, даже если сменить тему при открытом приложении.</p></div>
-        <div class="help-sec"><span class="eyebrow">04 · Категории</span><h4>Редактируемое дерево</h4>
+        <div class="help-sec"><span class="eyebrow">04 · Open Food Facts</span><h4>Бренд и название — автоматом</h4>
+          <p>После сканирования приложение спрашивает открытую базу Open Food Facts и подставляет бренд и наименование. Вы решаете: <b>«Оставить»</b> — данные закрепляются в карточке, <b>«Заполнить вручную»</b> — поля очищаются для ручного ввода. В базу уходит только штрих-код; ответы кэшируются на устройстве, автозаполнение отключается в «Данные → Настройки». Без сети карточка сразу работает в ручном режиме.</p></div>
+        <div class="help-sec"><span class="eyebrow">05 · Категории</span><h4>Редактируемое дерево</h4>
           <p>Вкладка «Категории» — дерево из двух уровней: раздел → подкатегория. Добавляйте, переименовывайте, переносите между разделами, меняйте порядок кнопками «Выше / Ниже» и удаляйте. Товары при удалении категории остаются в истории без категории. Счётчик на узле открывает товары этой категории.</p></div>
-        <div class="help-sec"><span class="eyebrow">05 · Карточка товара</span><h4>Бренд, название, категория, оценка</h4>
-          <p>После сканирования укажите бренд и наименование, выберите категорию, поставьте оценку 1–5 и оставьте комментарий. Дата добавления фиксируется автоматически. В шапке карточки всегда виден штрих-код.</p></div>
-        <div class="help-sec"><span class="eyebrow">06 · Ориентация</span><h4>Картинка всегда прямая</h4>
+        <div class="help-sec"><span class="eyebrow">06 · Карточка товара</span><h4>Бренд, название, категория, оценка</h4>
+          <p>Укажите бренд и наименование (или подтвердите данные из Open Food Facts), выберите категорию, поставьте оценку 1–5 и оставьте комментарий. Дата добавления фиксируется автоматически. В шапке карточки всегда виден штрих-код. Клавиатура больше не перекрывает поля: лист поднимается над ней, кнопка «Сохранить» остаётся видимой.</p></div>
+        <div class="help-sec"><span class="eyebrow">07 · Ориентация</span><h4>Картинка всегда прямая</h4>
           <p>Превью камеры не поворачивается искусственно. Декодер сам анализирует кадр в двух ориентациях — 0° и 90° — поэтому код читается и в портретном, и в альбомном положении телефона.</p></div>
-        <div class="help-sec"><span class="eyebrow">07 · CSV</span><h4>Куда попадает файл</h4>
+        <div class="help-sec"><span class="eyebrow">08 · CSV</span><h4>Куда попадает файл</h4>
           <p>«Скачать CSV» сохраняет <b>products.csv</b> в «Загрузки» Safari. Колонки: Бренд, Наименование, Штрих-код, Категория, Оценка, Комментарий, Дата. При импорте недостающие категории создаются заново — файл работает как полный бэкап.</p></div>
-        <div class="help-sec"><span class="eyebrow">08 · Работа со списком</span><h4>Поиск, виды, порядок</h4>
+        <div class="help-sec"><span class="eyebrow">09 · Работа со списком</span><h4>Поиск, виды, порядок</h4>
           <p>Ищите по бренду, названию, коду, категории и комментарию; фильтруйте по оценке и категории; сохраняйте наборы фильтров как «виды». В режиме «Мой порядок» товары перетаскиваются за ⠿. «Выбрать» включает массовый экспорт и удаление с отменой.</p></div>
-        <div class="help-sec"><span class="eyebrow">09 · Приватность</span><h4>Только ваше устройство</h4>
-          <p>Товары и категории лежат в localStorage. Нет бэкенда, нет запросов к базам товаров, нет аналитики и трекеров.</p></div>
+        <div class="help-sec"><span class="eyebrow">10 · Приватность</span><h4>Почти всё — на устройстве</h4>
+          <p>Товары и категории лежат в localStorage. Нет бэкенда, аналитики и трекеров. Единственный внешний запрос — штрих-код в Open Food Facts при включённом автозаполнении; отключите его — и приложение станет полностью офлайн.</p></div>
       </div>
       <div class="sheet-foot"><button class="btn btn-primary" data-close>Понятно</button></div>
     </section>
@@ -1134,6 +1165,10 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   /* ═══ КОНСТАНТЫ ═══ */
   const K_DATA='biterate.products.v1', K_OLD='lps.products.v1';
   const K_SET='biterate.settings.v1', K_UI='biterate.ui.v1', K_SEED='biterate.seeded.v1', K_VIEWS='biterate.views.v1', K_CATS='biterate.cats.v1';
+  const K_OFF='biterate.off.v1';
+  const OFF_API='https://world.openfoodfacts.org/api/v2/product/';
+  const OFF_FIELDS='product_name,product_name_ru,generic_name,generic_name_ru,brands,quantity';
+  const OFF_TTL=30*24*3600*1000, OFF_TTL_MISS=7*24*3600*1000, OFF_CAP=300;
   const ZXING_URL='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
   const WORDS=['','Плохо','Слабо','Нормально','Хорошо','Отлично'];
   const MONTHS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
@@ -1163,6 +1198,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:(m>=2&&m<=4&&(h<10||h>=20)?b:c);};
   const goods=n=>n+' '+plural(n,'товар','товара','товаров');
+  const isEditable=el=>!!el&&(/^(INPUT|TEXTAREA)$/.test(el.tagName||'')||el.isContentEditable);
   function fmtFull(iso){const d=new Date(iso);return isNaN(d)?'—':`${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;}
   function fmtCSV(iso){const d=new Date(iso);return isNaN(d)?'':`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;}
   function rel(iso){
@@ -1224,10 +1260,11 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){this.ok=false;return false;}}
   };
   let products=[], views=[], categories=[];
-  let settings=Object.assign({sound:true,continuous:false,haptics:true,confirmDelete:true,sep:',',bom:true,installHidden:false,lastExport:null},store.read(K_SET,{}));
+  let settings=Object.assign({sound:true,continuous:false,haptics:true,confirmDelete:true,sep:',',bom:true,installHidden:false,lastExport:null,offLookup:true},store.read(K_SET,{}));
   let ui=Object.assign({view:'scan',q:'',filter:0,catFilter:'',sort:'new',activeView:null,collapsed:[]},store.read(K_UI,{}));
   if(!Array.isArray(ui.collapsed))ui.collapsed=[];
   let selection=new Set(), selectMode=false, limit=50, pulseId=null, warned=false;
+  let offCache=store.read(K_OFF,{}); if(!offCache||typeof offCache!=='object')offCache={};
 
   function persist(){
     if(!store.write(K_DATA,products)&&!warned){warned=true;toast('localStorage недоступен — выгрузите CSV перед закрытием',{duration:6000});}
@@ -1236,6 +1273,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   const saveUI=()=>store.write(K_UI,ui);
   const saveViews=()=>store.write(K_VIEWS,views);
   const saveCats=()=>store.write(K_CATS,categories);
+  const saveOff=()=>store.write(K_OFF,offCache);
   const byCode=c=>products.find(p=>p.code===c);
   const byId=id=>products.find(p=>p.id===id);
   const displayName=p=>p.name||'Без названия';
@@ -1395,6 +1433,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   function closeSheet(el){
     const i=stack.indexOf(el);if(i<0)return;
     stack.splice(i,1);el.classList.add('out');
+    if(el.id==='sheetRate')offCancel();
     setTimeout(()=>{el.hidden=true;el.classList.remove('out');},280);
     if(!stack.length){
       scrim.classList.add('out');
@@ -1426,10 +1465,10 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     const q=ui.q.trim().toLowerCase(),idx=catIndex();
     let l=products.filter(p=>{
       if(ui.filter&&p.rating!==ui.filter)return false;
+      const inf=idx.get(p.catId);
       if(ui.catFilter){
-        if(ui.catFilter==='none'){if(p.catId&&idx.has(p.catId))return false;}
+        if(ui.catFilter==='none'){if(p.catId&&inf)return false;}
         else{
-          const inf=idx.get(p.catId);
           const match=p.catId===ui.catFilter||(inf&&inf.parent&&inf.parent.id===ui.catFilter);
           if(!match)return false;
         }
@@ -1615,12 +1654,14 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       :CSV_HEAD.join(settings.sep);
     $('#shareBtn').hidden=!(navigator.canShare&&navigator.share);
     $('#lastExport').textContent=settings.lastExport?fmtFull(settings.lastExport):'ещё не было';
+    const offN=Object.keys(offCache).length;
+    $('#offCacheVal').textContent=offN+' '+plural(offN,'код','кода','кодов');
     $('#modeVal').textContent=(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'Установлено (standalone)':'Браузер';
     syncTheme();
     $$('#sepSeg .seg-btn').forEach(b=>{const on=b.dataset.sep===settings.sep;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on));});
     setSwitch($('#bomSwitch'),settings.bom);setSwitch($('#soundSwitch'),settings.sound);
     setSwitch($('#contSwitch'),settings.continuous);setSwitch($('#hapticSwitch'),settings.haptics);
-    setSwitch($('#confirmSwitch'),settings.confirmDelete);
+    setSwitch($('#confirmSwitch'),settings.confirmDelete);setSwitch($('#offSwitch'),settings.offLookup);
   }
   let queued=false;
   function renderAll(){
@@ -1736,8 +1777,8 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
         else if(/дата|date|время/.test(h))idx.date=i;
       });
       const pick=(r,i)=>i>=0?String(r[i]||'').trim():'';
-      let added=0,skipped=0,catsMade=false;
-      const before=categories.length;
+      let added=0,skipped=0;
+      const before=JSON.stringify(categories);
       (hasHead?rows.slice(1):rows).forEach(r=>{
         const code=pick(r,idx.code);
         if(!code||byCode(code)){skipped++;return;}
@@ -1750,9 +1791,8 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
           createdAt:(isNaN(d)?new Date():d).toISOString(),order:-1});
         added++;
       });
-      catsMade=categories.length!==before||added>0;
       products.forEach((p,i)=>p.order=i);
-      persist();if(catsMade)saveCats();renderAll();beep('save');
+      persist();if(JSON.stringify(categories)!==before)saveCats();renderAll();beep('save');
       toast(`Импортировано: ${added} · пропущено: ${skipped}`,{duration:4200});
     }catch(e){toast('Не удалось прочитать CSV');beep('err');}
   }
@@ -1784,6 +1824,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     const ok=checksum(p.code);
     $('#detailTags').innerHTML=`<span class="tag">${esc(fmtName(p.code))}</span>`+
       (ok===true?'<span class="tag ok"><svg class="ic"><use href="#i-check"/></svg>Сумма верна</span>':ok===false?'<span class="tag warn">Сумма не сходится</span>':'')+
+      (p.src==='off'?'<span class="tag ok">OFF ✓</span>':'')+
       (p.demo?'<span class="tag">демо</span>':'');
     const svg=barcodeSVG(p.code),bc=$('#detailBarcode');
     bc.hidden=!svg;bc.innerHTML=svg?svg+`<div class="barcode-digits">${esc(p.code)}</div>`:'';
@@ -1796,6 +1837,157 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     $('#detailUpdatedRow').hidden=!p.updatedAt;
     if(p.updatedAt)$('#detailUpdated').textContent=fmtFull(p.updatedAt);
     openSheet($('#sheetDetail'));
+  }
+
+  /* ═══ OPEN FOOD FACTS ═══ */
+  const offCtx={token:0,ctrl:null,state:'idle',data:null,filled:false,userEdited:false,applied:false,code:''};
+  const offBox=$('#offBox');
+
+  function offCancel(){
+    offCtx.token++;
+    if(offCtx.ctrl){try{offCtx.ctrl.abort();}catch(e){}offCtx.ctrl=null;}
+    offCtx.state='idle';offBox.hidden=true;
+  }
+  function offCacheGet(code){
+    const e=offCache[code];if(!e)return null;
+    const ttl=e.ok?OFF_TTL:OFF_TTL_MISS;
+    if(Date.now()-e.t>ttl){delete offCache[code];return null;}
+    return e;
+  }
+  function offCacheSet(code,e){
+    offCache[code]=e;
+    const keys=Object.keys(offCache);
+    if(keys.length>OFF_CAP){
+      keys.sort((a,b)=>offCache[a].t-offCache[b].t);
+      keys.slice(0,keys.length-OFF_CAP).forEach(k=>delete offCache[k]);
+    }
+    saveOff();
+  }
+  function offRender(){
+    const s=offCtx.state;
+    if(s==='idle'||s==='applied'){offBox.hidden=true;offBox.classList.remove('is-found');return;}
+    offBox.hidden=false;
+    offBox.classList.toggle('is-found',s==='found');
+    const closeBtn='<button class="icon-btn sm" data-off-close aria-label="Скрыть"><svg class="ic"><use href="#i-close"/></svg></button>';
+    if(s==='loading'){
+      offBox.innerHTML=`<div class="off-line"><span class="spin"></span><span>Open Food Facts · ищем товар по коду…</span></div>`;
+      return;
+    }
+    if(s==='found'){
+      const d=offCtx.data;
+      offBox.innerHTML=
+        `<div class="off-head"><span class="off-logo">OFF</span><b>Нашли в Open Food Facts</b>${closeBtn}</div>`+
+        `<div class="off-data">`+
+        (d.b?`<div class="kv"><span>Бренд</span><b>${esc(d.b)}</b></div>`:'')+
+        (d.n?`<div class="kv"><span>Наименование</span><b>${esc(d.n)}</b></div>`:'')+
+        `</div>`+
+        `<p class="off-q">${offCtx.filled?'Данные подставлены в карточку. Оставить их?':'Оставить эти данные в карточке?'}</p>`+
+        `<div class="btn-row">`+
+        `<button class="btn btn-primary btn-sm" data-off-keep><svg class="ic ic-xs"><use href="#i-check"/></svg>Оставить</button>`+
+        `<button class="btn btn-outline btn-sm" data-off-manual><svg class="ic ic-xs"><use href="#i-keyboard"/></svg>Заполнить вручную</button>`+
+        `</div><span class="off-src">источник: Open Food Facts · лицензия ODbL</span>`;
+      return;
+    }
+    if(s==='miss'){
+      offBox.innerHTML=`<div class="off-head"><span class="off-logo">OFF</span><b>Кода нет в Open Food Facts</b>${closeBtn}</div>`+
+        `<p class="off-q">Заполните бренд и название вручную — это займёт полминуты.</p>`;
+      return;
+    }
+    /* offline | error */
+    const txt=s==='offline'?'Нет сети — Open Food Facts недоступен.':'Open Food Facts не ответил.';
+    offBox.innerHTML=`<div class="off-head"><span class="off-logo">OFF</span><b>${txt}</b>${closeBtn}</div>`+
+      `<p class="off-q">Заполните поля вручную${s==='error'?' или попробуйте ещё раз':''}.</p>`+
+      (s==='error'?`<div class="off-actions"><button class="btn btn-outline btn-sm" data-off-retry><svg class="ic ic-xs"><use href="#i-refresh"/></svg>Повторить запрос</button></div>`:'');
+  }
+  function offApplyFields(){
+    const d=offCtx.data;if(!d)return;
+    if(d.b)$('#rateBrand').value=d.b;
+    if(d.n)$('#rateName').value=d.n;
+    offCtx.filled=true;
+  }
+  function offTagOn(){
+    offTagOff();
+    const t=document.createElement('span');
+    t.className='tag ok';t.id='offTag';t.textContent='OFF ✓';
+    $('#rateTags').appendChild(t);
+  }
+  function offTagOff(){const t=$('#offTag');if(t)t.remove();}
+  async function startOff(code){
+    offCancel();
+    const token=++offCtx.token;
+    offCtx.code=code;offCtx.data=null;offCtx.filled=false;offCtx.userEdited=false;offCtx.applied=false;
+    offTagOff();
+    if(!settings.offLookup||!/^\d{8,14}$/.test(code)){offBox.hidden=true;return;}
+    const cached=offCacheGet(code);
+    if(cached){
+      if(cached.ok){offCtx.data={b:cached.b,n:cached.n};offCtx.state='found';if(!offCtx.userEdited)offApplyFields();}
+      else offCtx.state='miss';
+      offRender();return;
+    }
+    if(!navigator.onLine){offCtx.state='offline';offRender();return;}
+    offCtx.state='loading';offRender();
+    const ctrl=new AbortController();offCtx.ctrl=ctrl;
+    const timer=setTimeout(()=>{try{ctrl.abort();}catch(e){}},9000);
+    try{
+      const res=await fetch(OFF_API+encodeURIComponent(code)+'.json?fields='+OFF_FIELDS,{signal:ctrl.signal,headers:{'Accept':'application/json'}});
+      clearTimeout(timer);
+      if(token!==offCtx.token)return;
+      if(!res.ok)throw new Error('http '+res.status);
+      const j=await res.json();
+      if(token!==offCtx.token)return;
+      if(j&&j.status===1&&j.product){
+        const p=j.product;
+        let n=String(p.product_name_ru||p.product_name||p.generic_name_ru||p.generic_name||'').trim();
+        const q=String(p.quantity||'').trim();
+        if(n&&q&&n.toLowerCase().indexOf(q.toLowerCase())<0)n+=', '+q;
+        const b=String(p.brands||'').split(',')[0].trim();
+        n=n.slice(0,80);
+        const bb=b.slice(0,40);
+        if(n||bb){
+          offCacheSet(code,{ok:1,b:bb,n,t:Date.now()});
+          offCtx.data={b:bb,n};offCtx.state='found';
+          if(!offCtx.userEdited)offApplyFields();
+          beep('tick');
+        }else{
+          offCacheSet(code,{ok:0,t:Date.now()});
+          offCtx.state='miss';
+        }
+      }else{
+        offCacheSet(code,{ok:0,t:Date.now()});
+        offCtx.state='miss';
+      }
+      offRender();renderData();
+    }catch(e){
+      clearTimeout(timer);
+      if(token!==offCtx.token)return;
+      offCtx.state=navigator.onLine?'error':'offline';
+      offRender();
+    }finally{
+      if(offCtx.ctrl===ctrl)offCtx.ctrl=null;
+    }
+  }
+  function offBind(){
+    offBox.addEventListener('click',e=>{
+      if(e.target.closest('[data-off-keep]')){
+        if(!offCtx.filled)offApplyFields();
+        offCtx.applied=true;offCtx.state='applied';offRender();offTagOn();
+        beep('save');haptic(10);
+        toast('Данные Open Food Facts оставлены',{duration:1800});
+        return;
+      }
+      if(e.target.closest('[data-off-manual]')){
+        if(offCtx.filled){$('#rateBrand').value='';$('#rateName').value='';}
+        offCtx.filled=false;offCtx.applied=false;offCtx.state='applied';offRender();offTagOff();
+        beep('tick');
+        setTimeout(()=>{try{$('#rateBrand').focus();}catch(_){}},80);
+        return;
+      }
+      if(e.target.closest('[data-off-retry]')){startOff(offCtx.code);return;}
+      if(e.target.closest('[data-off-close]')){offCtx.state='applied';offRender();return;}
+    });
+    ['rateBrand','rateName'].forEach(id=>{
+      $('#'+id).addEventListener('input',()=>{offCtx.userEdited=true;});
+    });
   }
 
   /* ═══ ОЦЕНКА ═══ */
@@ -1822,6 +2014,8 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     syncNote();paintRating();
     $('#saveBtn').innerHTML=o.editId?'<span class="emo">💾</span>Сохранить изменения':'<span class="emo">💾</span>Сохранить';
     openSheet($('#sheetRate'));
+    if(o.editId){offCancel();}
+    else startOff(o.code);
   }
   function paintRating(){
     $$('#rateDots .dot-btn').forEach(b=>{
@@ -1861,6 +2055,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       toast('✅ Уже оценено',{action:'Открыть',onAction:()=>openDetail(dup.id)});return;
     }
     const p={id:uid(),brand,name,code:ctx.code,catId,rating:ctx.rating,note,createdAt:new Date().toISOString(),order:-1};
+    if(offCtx.applied&&offCtx.code===ctx.code)p.src='off';
     products.unshift(p);products.forEach((x,i)=>x.order=i);
     pulseId=p.id;persist();renderAll();closeSheet($('#sheetRate'));beep('save');haptic(16);
     toast(`💾 Сохранено · ${ctx.rating}/5`,{action:'История',onAction:()=>go('history')});
@@ -2410,16 +2605,47 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     $('#netPill').classList.toggle('is-off',!on);
     $('#netText').textContent=on?'Локальная база':'Офлайн · всё работает';
   }
+
+  /* ═══ КЛАВИАТУРА iOS ═══
+     Высота приложения (--vph) остаётся полной; клавиатура учитывается
+     отдельной переменной --kb, и лист встаёт НАД клавиатурой.
+     Страница принудительно возвращается к scrollTop=0 — ничего не «съезжает». */
   function viewport(){
-    const apply=()=>{
-      const vv=window.visualViewport,h=vv?vv.height:window.innerHeight;
-      document.documentElement.style.setProperty('--vph',Math.round(h)+'px');
+    const root=document.documentElement, vv=window.visualViewport;
+    let layoutH=Math.round(window.innerHeight), kb=0, raf=0;
+    const measure=()=>{
+      raf=0;
+      const h=Math.round(vv?vv.height:window.innerHeight);
+      const off=Math.round(vv?vv.offsetTop:0);
+      const ed=isEditable(document.activeElement);
+      let k=Math.max(0,layoutH-h-off);
+      if((ed&&k>60)||(!ed&&k>140)){
+        kb=Math.min(k,Math.round(layoutH*0.62));
+      }else{
+        kb=0;layoutH=h+off;
+      }
+      root.style.setProperty('--vph',layoutH+'px');
+      root.style.setProperty('--kb',kb+'px');
+      appEl.classList.toggle('kb-open',kb>0);
+      if(kb>0&&(window.scrollY>0||document.body.scrollTop>0))window.scrollTo(0,0);
     };
-    apply();
-    if(window.visualViewport){window.visualViewport.addEventListener('resize',apply);window.visualViewport.addEventListener('scroll',apply);}
-    window.addEventListener('resize',apply);
-    window.addEventListener('orientationchange',()=>setTimeout(apply,250));
+    const queue=()=>{if(!raf)raf=requestAnimationFrame(measure);};
+    measure();
+    if(vv){vv.addEventListener('resize',queue);vv.addEventListener('scroll',queue);}
+    window.addEventListener('resize',()=>{if(kb===0)layoutH=Math.round(window.innerHeight);queue();});
+    window.addEventListener('orientationchange',()=>setTimeout(()=>{kb=0;layoutH=Math.round(window.innerHeight);queue();},320));
+    document.addEventListener('focusin',e=>{
+      const f=e.target;
+      if(!isEditable(f))return;
+      setTimeout(()=>{
+        queue();
+        try{f.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}
+        window.scrollTo(0,0);
+      },340);
+    });
+    document.addEventListener('focusout',()=>setTimeout(queue,140));
   }
+
   function icon(){ /* PNG-иконки подключены статически в <head>; data:URL iOS не принимает */ }
   let stageIdx=0;
   function updateStage(){
@@ -2574,6 +2800,10 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 
     $$('#sepSeg .seg-btn').forEach(b=>b.addEventListener('click',()=>{settings.sep=b.dataset.sep;saveSet();renderData();beep('tick');}));
     $('#bomSwitch').addEventListener('click',()=>{settings.bom=!settings.bom;saveSet();renderData();});
+    $('#offSwitch').addEventListener('click',()=>{
+      settings.offLookup=!settings.offLookup;saveSet();renderData();
+      toast(settings.offLookup?'Автозаполнение из Open Food Facts включено':'Автозаполнение выключено — только ручной ввод',{duration:2200});
+    });
     $('#contSwitch').addEventListener('click',()=>{
       settings.continuous=!settings.continuous;saveSet();renderData();scanner.syncCont();
       toast(settings.continuous?'Серийный режим включён':'Серийный режим выключен',{duration:1800});
@@ -2618,6 +2848,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     $('#rateCopy').addEventListener('click',()=>copyText(ctx.code,'Код скопирован'));
     $('#saveBtn').addEventListener('click',saveRating);
     $('#cancelBtn').addEventListener('click',()=>{closeSheet($('#sheetRate'));go('scan');});
+    offBind();
 
     $('#detailCopy').addEventListener('click',()=>{const p=byId(detailId);if(p)copyText(p.code,'Код скопирован');});
     $('#detailEdit').addEventListener('click',()=>{
@@ -2738,113 +2969,3 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 </script>
 </body>
 </html>
-
-
-              <script>
-                              /* service-worker.js — офлайн-кэш BiteRate v3.1.0 */
-const VERSION = 'biterate-v3.1.0';
-const SHELL = VERSION + '-shell';
-const RUNTIME = VERSION + '-runtime';
-
-const SHELL_ASSETS = ['./', './index.html', './manifest.json', './assets/icon.svg'];
-const CDN_ASSETS = ['https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'];
-
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(SHELL);
-    await Promise.all(SHELL_ASSETS.map(async url => {
-      try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) {}
-    }));
-    await Promise.all(CDN_ASSETS.map(async url => {
-      try {
-        const res = await fetch(new Request(url, { mode: 'cors', cache: 'reload' }));
-        if (res && res.ok) { await cache.put(url, res.clone()); return; }
-      } catch (e) {}
-      try {
-        const opaque = await fetch(new Request(url, { mode: 'no-cors', cache: 'reload' }));
-        if (opaque) await cache.put(url, opaque);
-      } catch (e) {}
-    }));
-    await self.skipWaiting();
-  })());
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== SHELL && k !== RUNTIME).map(k => caches.delete(k)));
-    await self.clients.claim();
-  })());
-});
-
-self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
-});
-
-async function staleWhileRevalidate(event, cacheName) {
-  const cache = await caches.open(cacheName);
-  const request = event.request;
-  const hit = await cache.match(request, { ignoreVary: true });
-  const network = (async () => {
-    try {
-      const res = await fetch(request);
-      if (res && (res.ok || res.type === 'opaque')) await cache.put(request, res.clone());
-      return res;
-    } catch (e) { return null; }
-  })();
-  if (hit) { event.waitUntil(network); return hit; }
-  const fresh = await network;
-  if (fresh) return fresh;
-  try {
-    const opaque = await fetch(new Request(request.url, { mode: 'no-cors' }));
-    if (opaque) { await cache.put(request, opaque.clone()); return opaque; }
-  } catch (e) {}
-  return new Response('Offline resource unavailable', {
-    status: 504, statusText: 'Offline',
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-  });
-}
-
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (!url.protocol.startsWith('http')) return;
-  if (request.headers.has('range')) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      const cache = await caches.open(SHELL);
-      try {
-        const res = await fetch(request);
-        if (res && res.ok) event.waitUntil(cache.put('./index.html', res.clone()));
-        return res;
-      } catch (e) {
-        const hit = (await cache.match('./index.html', { ignoreVary: true })) ||
-                    (await cache.match('./', { ignoreVary: true }));
-        return hit || new Response(
-          '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>BiteRate</title></head>' +
-          '<body style="font-family:-apple-system,sans-serif;display:grid;place-items:center;height:100vh;margin:0;text-align:center;padding:24px">' +
-          '<div><h1>Нет соединения</h1><p>Откройте BiteRate один раз с интернетом — дальше приложение работает автономно.</p></div></body></html>',
-          { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-        );
-      }
-    })());
-    return;
-  }
-
-  if (url.origin === self.location.origin) {
-    event.respondWith(staleWhileRevalidate(event, SHELL));
-    return;
-  }
-
-  if (CDN_ASSETS.some(asset => request.url.startsWith(asset.split('@')[0]))) {
-    event.respondWith(staleWhileRevalidate(event, RUNTIME));
-  }
-});
-
-
-              </script>
-                        </body>
-                        </html>
-                    
