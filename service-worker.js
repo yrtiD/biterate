@@ -1,7 +1,13 @@
-/* service-worker.js — офлайн-кэш BiteRate v3.1.1 (PNG-иконки для iOS) */
-const VERSION = 'biterate-v3.1.1';
+/* service-worker.js — офлайн-кэш BiteRate v3.2.0
+   Новое относительно v3.1.1:
+   • рантайм-кэш ответов Open Food Facts (network-first → кэш при обрыве сети);
+   • кэш API переживает обновления версии приложения;
+   • лимит записей API-кэша, чтобы не раздувать хранилище. */
+const VERSION = 'biterate-v3.2.0';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
+const API_CACHE = 'biterate-off-api-v1';        /* стабильное имя: данные OFF не сбрасываются при обновлении оболочки */
+const API_LIMIT = 200;                          /* максимум закэшированных ответов Open Food Facts */
 
 /* Оболочка приложения: без неё офлайн-запуск невозможен.
    PNG-иконки обязательны: iOS не принимает SVG и data:URL для apple-touch-icon. */
@@ -21,6 +27,9 @@ const SHELL_ASSETS = [
 const CDN_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'
 ];
+
+/* Единственный внешний API приложения: карточка товара по штрих-коду */
+const OFF_API_PREFIX = 'https://world.openfoodfacts.org/api/v2/product/';
 
 /* Встроенная офлайн-заглушка: показывается только если приложение ни разу не открывалось онлайн */
 const OFFLINE_HTML =
@@ -72,9 +81,12 @@ self.addEventListener('install', event => {
 /* ═══ АКТИВАЦИЯ ═══ */
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    /* Удаляем кэши старых версий — иначе пользователь застрянет на старом коде */
+    /* Удаляем кэши старых версий оболочки; API-кэш Open Food Facts сохраняем */
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== SHELL && k !== RUNTIME).map(k => caches.delete(k)));
+    await Promise.all(
+      keys.filter(k => k !== SHELL && k !== RUNTIME && k !== API_CACHE)
+          .map(k => caches.delete(k))
+    );
     await self.clients.claim();
   })());
 });
@@ -86,9 +98,23 @@ self.addEventListener('message', event => {
   if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
     event.ports[0].postMessage({ version: VERSION });
   }
+  if (data.type === 'CLEAR_OFF_CACHE') {
+    event.waitUntil(caches.delete(API_CACHE));
+  }
 });
 
-/* ═══ СТРАТЕГИЯ: CACHE-FIRST + ФОНОВОЕ ОБНОВЛЕНИЕ ═══ */
+/* ═══ ОГРАНИЧЕНИЕ РАЗМЕРА API-КЭША ═══
+   Cache API возвращает ключи в порядке вставки — вытесняем самые старые. */
+async function trimCache(cacheName, maxEntries) {
+  try {
+    const cache = await caches.open(cacheName);
+    const keys = await cache.keys();
+    const excess = keys.length - maxEntries;
+    for (let i = 0; i < excess; i++) await cache.delete(keys[i]);
+  } catch (e) {}
+}
+
+/* ═══ СТРАТЕГИЯ: CACHE-FIRST + ФОНОВОЕ ОБНОВЛЕНИЕ (оболочка и CDN) ═══ */
 async function staleWhileRevalidate(event, cacheName) {
   const cache = await caches.open(cacheName);
   const request = event.request;
@@ -122,6 +148,35 @@ async function staleWhileRevalidate(event, cacheName) {
   });
 }
 
+/* ═══ СТРАТЕГИЯ: NETWORK-FIRST + КЭШ-ФОЛБЭК (Open Food Facts) ═══
+   Свежие данные важнее скорости: сначала сеть, при обрыве — последний ответ.
+   Приложение дополнительно ведёт свой TTL-кэш в localStorage — это второй эшелон. */
+async function offNetworkFirst(event) {
+  const request = event.request;
+  const cache = await caches.open(API_CACHE);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok) {
+      event.waitUntil((async () => {
+        try {
+          await cache.put(request, res.clone());
+          await trimCache(API_CACHE, API_LIMIT);
+        } catch (e) {}
+      })());
+    }
+    return res;
+  } catch (e) {
+    const hit = await cache.match(request, { ignoreVary: true });
+    if (hit) return hit;
+    /* Приложение получит !res.ok и покажет состояние «OFF не ответил» с кнопкой повтора */
+    return new Response(JSON.stringify({ status: 0, error: 'offline' }), {
+      status: 504,
+      statusText: 'Offline',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' }
+    });
+  }
+}
+
 /* ═══ ПЕРЕХВАТ ЗАПРОСОВ ═══ */
 self.addEventListener('fetch', event => {
   const request = event.request;
@@ -147,6 +202,12 @@ self.addEventListener('fetch', event => {
         });
       }
     })());
+    return;
+  }
+
+  /* Open Food Facts: только карточки товара по коду, network-first */
+  if (request.url.startsWith(OFF_API_PREFIX)) {
+    event.respondWith(offNetworkFirst(event));
     return;
   }
 
