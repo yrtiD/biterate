@@ -13,18 +13,19 @@
               </style>
                         </head>
                         <body>
-                            <!-- index.html · BiteRate v3.0.0 · PWA (разметка + стили + логика в одном файле) -->
+                            <!-- index.html · BiteRate v3.1.0 · PWA (разметка + стили + логика в одном файле) -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BiteRate</title>
-<meta name="description" content="BiteRate — офлайн-сканер штрих-кодов: бренд, название, оценка 1–5, комментарий и экспорт в CSV. Все данные остаются на устройстве.">
+<meta name="description" content="BiteRate — офлайн-сканер штрих-кодов: категории, бренд, название, оценка 1–5, комментарий и экспорт в CSV. Все данные остаются на устройстве.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BiteRate">
@@ -132,6 +133,7 @@ b{font-weight:650}
 .icon-btn.sm{width:28px;height:28px}
 .icon-btn.sm .ic{width:16px;height:16px}
 .icon-btn[aria-pressed="false"]{color:var(--muted-2)}
+.icon-btn:disabled{opacity:.3;pointer-events:none}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ic-xs{width:15px;height:15px}
 .ic-lg{width:28px;height:28px}
@@ -144,6 +146,7 @@ b{font-weight:650}
   border-radius:var(--r-pill);font-size:15px;font-weight:600;letter-spacing:-.012em;border:1px solid transparent;
   transition:transform .16s var(--ease),background .22s var(--ease),color .22s,border-color .22s,opacity .22s}
 .btn:active{transform:scale(.975)}
+.btn:disabled{opacity:.35;pointer-events:none}
 .btn-primary{background:var(--ink);color:var(--paper);box-shadow:var(--sh-2)}
 .btn-primary:hover{background:var(--ink-soft)}
 .btn-primary.is-off{opacity:.3;box-shadow:none}
@@ -183,8 +186,8 @@ b{font-weight:650}
 .card-head h3{font-size:14.5px;font-weight:650;letter-spacing:-.018em}
 .card-danger{border-color:var(--danger-line);background:var(--paper-2)}
 .kv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--hair-2);font-size:12.5px}
-.kv span{color:var(--muted)}
-.kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.kv span{color:var(--muted);flex:none}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 /* ═══════════ HERO ═══════════ */
 .install-card{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--hair);background:var(--paper-2);
@@ -270,12 +273,18 @@ b{font-weight:650}
 .chip:hover{border-color:var(--hair-strong)}
 .chip:active{transform:scale(.95)}
 .chip.is-on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.list-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 12px}
-.sort{position:relative;display:inline-flex;align-items:center}
-.sort select{appearance:none;-webkit-appearance:none;border:1px solid var(--hair);border-radius:var(--r-input);
-  height:34px;padding:0 30px 0 12px;font-size:12.5px;background:var(--paper);outline:0}
-.sort select:focus{border-color:var(--ink)}
-.sort .ic{position:absolute;right:10px;transform:rotate(90deg);pointer-events:none;color:var(--muted)}
+.select-wrap{position:relative;min-width:0}
+.select-wrap select{width:100%;height:46px;appearance:none;-webkit-appearance:none;border:1px solid var(--hair);
+  border-radius:var(--r-input);background:var(--paper);padding:0 32px 0 12px;font-size:15px;outline:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s}
+.select-wrap select:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
+.select-wrap select:disabled{opacity:.5}
+.select-wrap>.ic{position:absolute;right:11px;top:50%;transform:translateY(-50%) rotate(90deg);pointer-events:none;color:var(--muted);width:14px;height:14px}
+.filter-row{display:flex;gap:8px;padding:2px 0 10px}
+.filter-row .select-wrap:first-child{flex:1.35}
+.filter-row .select-wrap:last-child{flex:1}
+.filter-row select{height:38px;font-size:12.5px}
+.list-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 12px}
 .demo-bar,.hint-bar{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px dashed var(--hair);
   border-radius:14px;padding:10px 12px;margin-bottom:12px;background:var(--paper-2)}
 .demo-bar span,.hint-bar span{font-size:11.5px;color:var(--muted);line-height:1.45}
@@ -316,13 +325,40 @@ b{font-weight:650}
   color:var(--muted-2);padding:1px 5px;border-radius:99px;font-style:normal;flex:none}
 .item-note{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item-note.empty{color:var(--muted-2);font-style:italic}
-.item-meta{display:block;font-size:10px;color:var(--muted-2);margin-top:4px;letter-spacing:.02em}
+.item-meta{display:block;font-size:10px;color:var(--muted-2);margin-top:4px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chev{color:var(--muted-3)}
 .empty{border:1px dashed var(--hair);border-radius:var(--r-card);padding:34px 20px;text-align:center;background:var(--paper-2)}
 .empty svg{width:60px;height:38px;stroke:var(--muted-3);fill:none;stroke-width:1.4;margin-bottom:12px}
 .empty b{display:block;font-size:14px;margin-bottom:5px}
 .empty p{font-size:12px;color:var(--muted);line-height:1.55;max-width:270px;margin:0 auto}
 .empty .btn{margin-top:16px}
+
+/* ═══════════ КАТЕГОРИИ · ДЕРЕВО ═══════════ */
+.cat-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px 12px}
+.cat-root{border:1px solid var(--hair);border-radius:var(--r-card);background:var(--paper);box-shadow:var(--sh-1);
+  margin-bottom:10px;overflow:hidden;animation:rise .42s var(--ease) backwards;animation-delay:calc(var(--d,0)*40ms)}
+.cat-row{display:flex;align-items:center;gap:7px;padding:12px 10px 12px 8px}
+.cat-toggle{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--muted);flex:none;transition:background .2s}
+.cat-toggle:hover{background:var(--paper-3)}
+.cat-toggle .ic{width:15px;height:15px;transition:transform .28s var(--ease)}
+.cat-toggle[aria-expanded="true"] .ic{transform:rotate(90deg)}
+.cat-toggle.ghost{visibility:hidden}
+.cat-info{flex:1;min-width:0}
+.cat-info b{display:block;font-size:13.5px;font-weight:650;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-info span{display:block;font-size:10.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;line-height:1.4}
+.cat-count{min-width:30px;height:26px;padding:0 9px;border-radius:99px;border:1px solid var(--hair);flex:none;
+  font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--muted);transition:all .2s var(--ease)}
+.cat-count:hover{border-color:var(--ink);color:var(--ink)}
+.cat-count:active{transform:scale(.92)}
+.cat-count.has{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cat-kids{border-top:1px solid var(--hair-2);padding:4px 10px 8px 22px;animation:kidsIn .32s var(--ease) backwards}
+@keyframes kidsIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cat-kid{position:relative;display:flex;align-items:center;gap:7px;padding:9px 0 9px 20px}
+.cat-kid::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:1px;background:var(--hair)}
+.cat-kid:last-child::before{bottom:50%}
+.cat-kid::after{content:"";position:absolute;left:7px;top:50%;width:10px;height:1px;background:var(--hair)}
+.cat-kid .cat-info b{font-weight:600;font-size:13px}
+.cat-actions{display:flex;gap:2px;flex:none}
 
 /* ═══════════ DATA ═══════════ */
 .store-row{display:flex;align-items:baseline;gap:6px;margin-bottom:10px;flex-wrap:wrap}
@@ -351,7 +387,7 @@ b{font-weight:650}
 .tree{font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--muted);white-space:pre-wrap}
 
 /* ═══════════ TABBAR ═══════════ */
-.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
   padding:6px 8px calc(env(safe-area-inset-bottom) + 8px);background:var(--bar-bg);
   backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--hair)}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 5px;color:var(--muted-2);
@@ -442,9 +478,9 @@ b{font-weight:650}
 .tag.warn{border-style:dashed}
 .tag .ic{width:11px;height:11px;stroke-width:2.2}
 .prod-fields{margin-top:16px}
-.prod-fields .field-label+.input{margin-top:6px}
 .prod-fields .field-label{margin-top:12px}
 .prod-fields .field-label:first-child{margin-top:0}
+.prod-fields .input,.prod-fields .select-wrap{margin-top:6px}
 .input-sm{height:46px;font-size:16px}
 .rate-block{margin-top:18px}
 .field-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px}
@@ -550,6 +586,8 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   .stat-num{font-size:22px}
   .dot-btn{font-size:15px}
   .btn{font-size:14px}
+  .tab span{font-size:9px}
+  .cat-info b{font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.05ms!important;scroll-behavior:auto!important}
@@ -562,6 +600,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M3.5 12h17"/></symbol>
   <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 5v14M7.5 5v14M11 5v10M14.5 5v14M18 5v10M20.5 5v14"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6H21M8.5 12H21M8.5 18H21M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M21 6h-8M21 12h-8M21 18h-8M3 6v4a2 2 0 0 0 2 2h3M3 10v6a2 2 0 0 0 2 2h3"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M6.5 20v-5.5M12 20V5M17.5 20v-9"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19V5ZM15.4 9.6a3.4 3.4 0 0 1 0 4.8M18.3 6.8a7.4 7.4 0 0 1 0 10.4"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19V5ZM16 10l4.5 4M20.5 10 16 14"/></symbol>
@@ -583,12 +622,13 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2.2"/><path d="M6 10.5h.01M9.5 10.5h.01M13 10.5h.01M16.5 10.5h.01M7.5 14.2h9"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20.5 3.5v4.2h-4.2"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13.5 6.5 20 12l-6.5 5.5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></symbol>
   <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18M12 18.6h.01M8.4 14.6a5.6 5.6 0 0 1 6.2-.9M4.9 10.9a10.6 10.6 0 0 1 4.3-2.5M14.6 8.6a10.6 10.6 0 0 1 4.5 2.3"/></symbol>
   <symbol id="i-select" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.2l2.7 2.7L16.2 9"/></symbol>
   <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.6"/></symbol>
   <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4.5h12v16l-6-4.2-6 4.2v-16Z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
 </svg>
 
 <div class="grain" aria-hidden="true"></div>
@@ -597,12 +637,12 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   <aside class="stage" aria-hidden="true">
     <div class="stage-mark"><svg class="ic"><use href="#i-bars"/></svg><span>BITERATE</span></div>
     <h1 class="stage-title">Сканируйте.<br>Оценивайте.<br>Выгружайте.</h1>
-    <p class="stage-lead">BiteRate — автономный сканер штрих-кодов для iPhone. Бренд, название, оценка 1–5, комментарий и выгрузка <b>products.csv</b> — всё считается и хранится прямо на устройстве.</p>
+    <p class="stage-lead">BiteRate — автономный сканер штрих-кодов для iPhone. Дерево категорий, бренд, название, оценка 1–5, комментарий и выгрузка <b>products.csv</b> — всё считается и хранится прямо на устройстве.</p>
     <ul class="stage-list">
       <li><span>01</span> Offline-first PWA · установка на экран «Домой»</li>
       <li><span>02</span> EAN-13 · EAN-8 · UPC-A · CODE-128 · QR</li>
-      <li><span>03</span> День и ночь — автоматически, как в системе</li>
-      <li><span>04</span> Ни сервера, ни внешних API, ни трекеров</li>
+      <li><span>03</span> редактируемое дерево категорий товаров</li>
+      <li><span>04</span> ни сервера, ни внешних API, ни трекеров</li>
     </ul>
     <div class="stage-code" id="stageCode"><div class="stage-beam"></div><div id="stageBarcode"></div></div>
     <p class="stage-foot">Откройте эту страницу в Safari на iPhone → «Поделиться» → «На экран „Домой“».</p>
@@ -698,16 +738,20 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 
         <div class="search" style="--i:1">
           <svg class="ic"><use href="#i-search"/></svg>
-          <input type="search" id="searchInput" placeholder="Бренд, название, код или комментарий" autocomplete="off" enterkeyhint="search" aria-label="Поиск">
+          <input type="search" id="searchInput" placeholder="Бренд, название, код, категория…" autocomplete="off" enterkeyhint="search" aria-label="Поиск">
           <button class="icon-btn sm" id="searchClear" aria-label="Очистить поиск" hidden><svg class="ic"><use href="#i-close"/></svg></button>
         </div>
 
         <div class="views-row" id="savedViews" style="--i:2"></div>
         <div class="chips" id="filterChips" style="--i:3" role="group" aria-label="Фильтр по оценке"></div>
 
-        <div class="list-tools" style="--i:4">
-          <span class="muted-xs" id="resultCount">0 товаров</span>
-          <label class="sort">
+        <div class="filter-row" style="--i:4">
+          <label class="select-wrap">
+            <span class="sr-only">Фильтр по категории</span>
+            <select id="catFilter" aria-label="Фильтр по категории"></select>
+            <svg class="ic"><use href="#i-chev"/></svg>
+          </label>
+          <label class="select-wrap">
             <span class="sr-only">Сортировка</span>
             <select id="sortSelect" aria-label="Сортировка">
               <option value="new">Сначала новые</option>
@@ -718,8 +762,13 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
               <option value="code">По коду</option>
               <option value="manual">Мой порядок</option>
             </select>
-            <svg class="ic ic-xs"><use href="#i-chev"/></svg>
+            <svg class="ic"><use href="#i-chev"/></svg>
           </label>
+        </div>
+
+        <div class="list-tools">
+          <span class="muted-xs" id="resultCount">0 товаров</span>
+          <button class="link-btn" id="filterReset" hidden>Сбросить фильтры</button>
         </div>
 
         <div class="hint-bar" id="reorderHint" hidden><span>Перетаскивайте товары за <b>⠿</b>, чтобы задать свой порядок.</span></div>
@@ -736,6 +785,25 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 
         <div class="list" id="historyList"></div>
         <button class="btn btn-ghost" id="loadMore" hidden>Показать ещё</button>
+      </section>
+
+      <!-- ══ КАТЕГОРИИ ══ -->
+      <section class="view" id="view-cats" role="tabpanel" aria-label="Категории" hidden>
+        <div class="view-head" style="--i:0">
+          <h2 class="view-title">Категории</h2>
+          <button class="btn btn-outline btn-sm" id="addRootBtn"><svg class="ic ic-xs"><use href="#i-plus"/></svg>Категория</button>
+        </div>
+
+        <div class="hint-bar" style="--i:1"><span>Дерево из двух уровней: раздел → подкатегория. Нажмите на счётчик, чтобы открыть товары категории.</span></div>
+
+        <div class="cat-summary" style="--i:2">
+          <span class="muted-xs" id="catSummary">—</span>
+          <button class="link-btn" id="catNoneLink" hidden>Без категории: 0</button>
+        </div>
+
+        <div id="catTree" style="--i:3"></div>
+
+        <p class="foot-note" style="--i:4"><svg class="ic ic-xs"><use href="#i-tree"/></svg>Категории попадают в CSV и восстанавливаются при импорте. Удаление категории не удаляет товары.</p>
       </section>
 
       <!-- ══ ДАННЫЕ ══ -->
@@ -772,7 +840,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 
         <section class="card" style="--i:3">
           <div class="card-head"><h3>Импорт CSV</h3><span class="muted-xs">восстановление</span></div>
-          <p class="muted-xs">Загрузите ранее выгруженный файл: товары объединяются, дубликаты штрих-кодов пропускаются. Старый формат без бренда и названия тоже поддерживается.</p>
+          <p class="muted-xs">Загрузите ранее выгруженный файл: товары объединяются, дубликаты штрих-кодов пропускаются, недостающие категории создаются автоматически. Старые форматы файла тоже поддерживаются.</p>
           <button class="btn btn-outline" id="importBtn"><svg class="ic"><use href="#i-upload"/></svg>Выбрать файл CSV</button>
           <input type="file" id="importFile" accept=".csv,text/csv" hidden>
         </section>
@@ -799,14 +867,15 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 
         <section class="card card-danger" style="--i:5">
           <div class="card-head"><h3>Опасная зона</h3></div>
-          <p class="muted-xs">Полная очистка локальной базы. Отменить можно в течение 6 секунд после удаления.</p>
+          <p class="muted-xs">Полная очистка локальной базы товаров. Категории сохраняются. Отменить можно в течение 6 секунд после удаления.</p>
           <button class="btn btn-outline" id="clearBtn"><span class="emo">🗑</span>Очистить историю</button>
           <button class="btn btn-ghost" id="demoBtn" hidden>Удалить только демо-товары</button>
         </section>
 
         <section class="card" style="--i:6">
-          <div class="card-head"><h3>Приложение</h3><span class="muted-xs">v3.0.0</span></div>
+          <div class="card-head"><h3>Приложение</h3><span class="muted-xs">v3.1.0</span></div>
           <div class="kv"><span>Тема</span><b id="themeVal">День · системная</b></div>
+          <div class="kv"><span>Категории</span><b id="catCountVal">—</b></div>
           <div class="kv"><span>Режим</span><b id="modeVal">Браузер</b></div>
           <div class="kv"><span>Офлайн-кэш</span><b id="swVal">—</b></div>
           <div class="kv"><span>Движок сканера</span><b id="engineVal">ZXing</b></div>
@@ -822,6 +891,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     <nav class="tabbar" role="tablist" aria-label="Разделы">
       <button class="tab is-active" data-tab="scan" role="tab" aria-selected="true"><svg class="ic"><use href="#i-scan"/></svg><span>Сканер</span></button>
       <button class="tab" data-tab="history" role="tab" aria-selected="false"><svg class="ic"><use href="#i-list"/></svg><span>История</span><i class="tab-badge" id="tabBadge" hidden>0</i></button>
+      <button class="tab" data-tab="cats" role="tab" aria-selected="false"><svg class="ic"><use href="#i-tree"/></svg><span>Категории</span></button>
       <button class="tab" data-tab="data" role="tab" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg><span>Данные</span></button>
     </nav>
     <div class="device-home" aria-hidden="true"></div>
@@ -888,6 +958,11 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
           <input class="input input-sm" id="rateBrand" type="text" maxlength="40" placeholder="Например: Простоквашино" autocomplete="off" autocapitalize="sentences">
           <label class="field-label" for="rateName">Наименование</label>
           <input class="input input-sm" id="rateName" type="text" maxlength="80" placeholder="Например: Молоко 3,2 %, 930 мл" autocomplete="off" autocapitalize="sentences">
+          <label class="field-label" for="rateCat">Категория</label>
+          <div class="select-wrap">
+            <select id="rateCat" aria-label="Категория товара"></select>
+            <svg class="ic"><use href="#i-chev"/></svg>
+          </div>
         </div>
         <div class="rate-block">
           <div class="field-head"><span class="field-label">Оценка <b class="req">*</b></span><span class="muted-xs" id="rateHint">Выбор обязателен</span></div>
@@ -929,6 +1004,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
           <div><b id="detailRateNum">0</b><span class="muted-xs" id="detailRateWord">—</span></div>
         </div>
         <div class="detail-note" id="detailNote"></div>
+        <div class="kv"><span>Категория</span><b id="detailCat">—</b></div>
         <div class="kv"><span>Добавлено</span><b id="detailCreated">—</b></div>
         <div class="kv" id="detailUpdatedRow" hidden><span>Изменено</span><b id="detailUpdated">—</b></div>
       </div>
@@ -938,6 +1014,34 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
           <button class="btn btn-outline" id="detailCopy"><svg class="ic"><use href="#i-copy"/></svg>Код</button>
         </div>
         <button class="btn btn-ghost" id="detailDelete"><svg class="ic"><use href="#i-trash"/></svg>Удалить товар</button>
+      </div>
+    </section>
+
+    <section class="sheet" id="sheetCat" hidden role="dialog" aria-modal="true" aria-labelledby="catTitle">
+      <div class="handle"></div>
+      <div class="sheet-head">
+        <h3 id="catTitle">Категория</h3>
+        <button class="icon-btn" data-close aria-label="Закрыть"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="sheet-body">
+        <label class="field-label" for="catName">Название <b class="req">*</b></label>
+        <input class="input input-sm" id="catName" type="text" maxlength="48" placeholder="Например: Рыба и морепродукты" autocomplete="off" autocapitalize="sentences">
+        <label class="field-label" for="catHint" style="margin-top:14px">Подсказка — что входит</label>
+        <input class="input input-sm" id="catHint" type="text" maxlength="160" placeholder="Например: креветки, кальмары, мидии…" autocomplete="off" autocapitalize="sentences">
+        <label class="field-label" for="catParent" style="margin-top:14px">Раздел</label>
+        <div class="select-wrap" style="margin-top:6px">
+          <select id="catParent" aria-label="Родительский раздел"></select>
+          <svg class="ic"><use href="#i-chev"/></svg>
+        </div>
+        <p class="muted-xs" id="catParentNote" hidden style="margin-top:8px">Категория с подкатегориями не может быть вложенной — сначала перенесите или удалите её подкатегории.</p>
+        <div class="btn-row" id="catOrderRow" style="margin-top:16px">
+          <button class="btn btn-outline" id="catUp"><svg class="ic ic-xs"><use href="#i-up"/></svg>Выше</button>
+          <button class="btn btn-outline" id="catDown"><svg class="ic ic-xs"><use href="#i-down"/></svg>Ниже</button>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn btn-primary" id="catSave"><svg class="ic"><use href="#i-check"/></svg>Сохранить</button>
+        <button class="btn btn-ghost" id="catDelete"><svg class="ic"><use href="#i-trash"/></svg>Удалить категорию</button>
       </div>
     </section>
 
@@ -992,16 +1096,18 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
           <p>iOS даёт доступ к камере только по HTTPS (или на localhost). Разместите файлы на GitHub Pages, Netlify или Vercel — это бесплатно. Без камеры работают ручной ввод и демо-скан.</p></div>
         <div class="help-sec"><span class="eyebrow">03 · День и ночь</span><h4>Тема — как в системе</h4>
           <p>BiteRate автоматически переключается между светлой и тёмной темой по настройке iPhone («Экран и яркость»). Переключение происходит мгновенно, даже если сменить тему при открытом приложении.</p></div>
-        <div class="help-sec"><span class="eyebrow">04 · Карточка товара</span><h4>Бренд, название, код, оценка</h4>
-          <p>После сканирования укажите бренд и наименование, поставьте оценку 1–5 и оставьте комментарий. Дата добавления фиксируется автоматически. В шапке карточки всегда виден штрих-код.</p></div>
-        <div class="help-sec"><span class="eyebrow">05 · Ориентация</span><h4>Картинка всегда прямая</h4>
+        <div class="help-sec"><span class="eyebrow">04 · Категории</span><h4>Редактируемое дерево</h4>
+          <p>Вкладка «Категории» — дерево из двух уровней: раздел → подкатегория. Добавляйте, переименовывайте, переносите между разделами, меняйте порядок кнопками «Выше / Ниже» и удаляйте. Товары при удалении категории остаются в истории без категории. Счётчик на узле открывает товары этой категории.</p></div>
+        <div class="help-sec"><span class="eyebrow">05 · Карточка товара</span><h4>Бренд, название, категория, оценка</h4>
+          <p>После сканирования укажите бренд и наименование, выберите категорию, поставьте оценку 1–5 и оставьте комментарий. Дата добавления фиксируется автоматически. В шапке карточки всегда виден штрих-код.</p></div>
+        <div class="help-sec"><span class="eyebrow">06 · Ориентация</span><h4>Картинка всегда прямая</h4>
           <p>Превью камеры не поворачивается искусственно. Декодер сам анализирует кадр в двух ориентациях — 0° и 90° — поэтому код читается и в портретном, и в альбомном положении телефона.</p></div>
-        <div class="help-sec"><span class="eyebrow">06 · CSV</span><h4>Куда попадает файл</h4>
-          <p>«Скачать CSV» сохраняет <b>products.csv</b> в «Загрузки» Safari. Колонки: Бренд, Наименование, Штрих-код, Оценка, Комментарий, Дата. Кнопка «Поделиться» позволяет сохранить сразу в выбранную папку «Файлы».</p></div>
-        <div class="help-sec"><span class="eyebrow">07 · Работа со списком</span><h4>Поиск, виды, порядок</h4>
-          <p>Ищите по бренду, названию, коду и комментарию, фильтруйте по оценке, сохраняйте наборы фильтров как «виды». В режиме «Мой порядок» товары перетаскиваются за ⠿. «Выбрать» включает массовый экспорт и удаление с отменой.</p></div>
-        <div class="help-sec"><span class="eyebrow">08 · Приватность</span><h4>Только ваше устройство</h4>
-          <p>Товары лежат в localStorage. Нет бэкенда, нет запросов к базам товаров, нет аналитики и трекеров.</p></div>
+        <div class="help-sec"><span class="eyebrow">07 · CSV</span><h4>Куда попадает файл</h4>
+          <p>«Скачать CSV» сохраняет <b>products.csv</b> в «Загрузки» Safari. Колонки: Бренд, Наименование, Штрих-код, Категория, Оценка, Комментарий, Дата. При импорте недостающие категории создаются заново — файл работает как полный бэкап.</p></div>
+        <div class="help-sec"><span class="eyebrow">08 · Работа со списком</span><h4>Поиск, виды, порядок</h4>
+          <p>Ищите по бренду, названию, коду, категории и комментарию; фильтруйте по оценке и категории; сохраняйте наборы фильтров как «виды». В режиме «Мой порядок» товары перетаскиваются за ⠿. «Выбрать» включает массовый экспорт и удаление с отменой.</p></div>
+        <div class="help-sec"><span class="eyebrow">09 · Приватность</span><h4>Только ваше устройство</h4>
+          <p>Товары и категории лежат в localStorage. Нет бэкенда, нет запросов к базам товаров, нет аналитики и трекеров.</p></div>
       </div>
       <div class="sheet-foot"><button class="btn btn-primary" data-close>Понятно</button></div>
     </section>
@@ -1027,23 +1133,25 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 
   /* ═══ КОНСТАНТЫ ═══ */
   const K_DATA='biterate.products.v1', K_OLD='lps.products.v1';
-  const K_SET='biterate.settings.v1', K_UI='biterate.ui.v1', K_SEED='biterate.seeded.v1', K_VIEWS='biterate.views.v1';
+  const K_SET='biterate.settings.v1', K_UI='biterate.ui.v1', K_SEED='biterate.seeded.v1', K_VIEWS='biterate.views.v1', K_CATS='biterate.cats.v1';
   const ZXING_URL='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
   const WORDS=['','Плохо','Слабо','Нормально','Хорошо','Отлично'];
   const MONTHS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
   const QUICK=['Отличный состав','Выгодная цена','Повторю покупку','Больше не возьму'];
-  const CSV_HEAD=['Бренд','Наименование','Штрих-код','Оценка','Комментарий','Дата'];
+  const CSV_HEAD=['Бренд','Наименование','Штрих-код','Категория','Оценка','Комментарий','Дата'];
   const DEMO=[
-    {c:'460703478001',b:'Простоквашино',n:'Молоко 3,2 %, 930 мл'},
-    {c:'401120029680',b:'Monini',n:'Оливковое масло Extra Virgin, 500 мл'},
-    {c:'871210084590',b:'Lindt',n:'Тёмный шоколад 85 % какао'},
-    {c:'544900000099',b:'Lavazza',n:'Кофе в зёрнах Qualità Oro, 1 кг'},
-    {c:'301762042200',b:'Borjomi',n:'Минеральная вода с газом, 0,5 л'},
-    {c:'800050031042',b:'Barilla',n:'Спагетти №5, 450 г'},
-    {c:'460093631001',b:'Greenfield',n:'Чай зелёный Flying Dragon'},
-    {c:'762221044928',b:'Oreo',n:'Печенье с какао, 228 г'},
-    {c:'482000131014',b:'Медовая долина',n:'Мёд липовый, 250 г'},
-    {c:'500015948469',b:'Snickers',n:'Батончик протеиновый, 57 г'}
+    {c:'460703478001',b:'Простоквашино',n:'Молоко 3,2 %, 930 мл',cat:'c-dairy'},
+    {c:'401120029680',b:'Monini',n:'Оливковое масло Extra Virgin, 500 мл',cat:'c-oil'},
+    {c:'871210084590',b:'Lindt',n:'Тёмный шоколад 85 % какао',cat:'c-sweet'},
+    {c:'544900000099',b:'Lavazza',n:'Кофе в зёрнах Qualità Oro, 1 кг',cat:'c-sweet'},
+    {c:'301762042200',b:'Borjomi',n:'Минеральная вода с газом, 0,5 л',cat:'c-sweet'},
+    {c:'800050031042',b:'Barilla',n:'Спагетти №5, 450 г',cat:'c-grain'},
+    {c:'460093631001',b:'Greenfield',n:'Чай зелёный Flying Dragon',cat:'c-sweet'},
+    {c:'762221044928',b:'Oreo',n:'Печенье с какао, 228 г',cat:'c-sweet'},
+    {c:'482000131014',b:'Медовая долина',n:'Мёд липовый, 250 г',cat:'c-sweet'},
+    {c:'500015948469',b:'Snickers',n:'Батончик протеиновый, 57 г',cat:'c-sweet'},
+    {c:'460700177001',b:'Петелинка',n:'Филе куриное охлаждённое, 900 г',cat:'c-meat'},
+    {c:'460000000017',b:'Фермерское',n:'Яблоки Гала, 1 кг',cat:'c-fruit'}
   ];
 
   /* ═══ УТИЛИТЫ ═══ */
@@ -1115,9 +1223,10 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     read(k,f){try{const r=localStorage.getItem(k);return r?JSON.parse(r):f;}catch(e){this.ok=false;return f;}},
     write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){this.ok=false;return false;}}
   };
-  let products=[], views=[];
+  let products=[], views=[], categories=[];
   let settings=Object.assign({sound:true,continuous:false,haptics:true,confirmDelete:true,sep:',',bom:true,installHidden:false,lastExport:null},store.read(K_SET,{}));
-  let ui=Object.assign({view:'scan',q:'',filter:0,sort:'new',activeView:null},store.read(K_UI,{}));
+  let ui=Object.assign({view:'scan',q:'',filter:0,catFilter:'',sort:'new',activeView:null,collapsed:[]},store.read(K_UI,{}));
+  if(!Array.isArray(ui.collapsed))ui.collapsed=[];
   let selection=new Set(), selectMode=false, limit=50, pulseId=null, warned=false;
 
   function persist(){
@@ -1126,18 +1235,87 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   const saveSet=()=>store.write(K_SET,settings);
   const saveUI=()=>store.write(K_UI,ui);
   const saveViews=()=>store.write(K_VIEWS,views);
+  const saveCats=()=>store.write(K_CATS,categories);
   const byCode=c=>products.find(p=>p.code===c);
   const byId=id=>products.find(p=>p.id===id);
   const displayName=p=>p.name||'Без названия';
+
+  /* ═══ КАТЕГОРИИ · МОДЕЛЬ ═══ */
+  function defaultCats(){
+    return [
+      {id:'c-protein',name:'Белковые продукты и молочная продукция',hint:'',children:[
+        {id:'c-meat',name:'Мясо и птица',hint:'Говядина, свинина, баранина, курица, индейка, а также субпродукты (печень, сердце).'},
+        {id:'c-fish',name:'Рыба и морепродукты',hint:'Морская и речная рыба (свежая, замороженная или соленая), креветки, кальмары, мидии.'},
+        {id:'c-dairy',name:'Молочные продукты и яйца',hint:'Молоко, кефир, сметана, творог, сыр, йогурт и куриные или перепелиные яйца.'}
+      ]},
+      {id:'c-plant',name:'Растительные продукты',hint:'',children:[
+        {id:'c-veg',name:'Овощи и зелень',hint:'Корнеплоды (картофель, морковь, свекла), лук, чеснок, капуста, томаты, огурцы, листовые салаты, укроп и петрушка.'},
+        {id:'c-fruit',name:'Фрукты и ягоды',hint:'Сезонные и базовые фрукты (яблоки, бананы, цитрусовые), свежие или замороженные ягоды, сухофрукты.'},
+        {id:'c-legume',name:'Бобовые, орехи и семена',hint:'Фасоль, горох, чечевица, нут, соя, грецкие орехи, миндаль, семена подсолнечника и тыквы.'}
+      ]},
+      {id:'c-grocery',name:'Бакалея и жиры',hint:'',children:[
+        {id:'c-grain',name:'Крупы, злаки и макароны',hint:'Гречка, рис, овсянка, пшено, перловка, макаронные изделия, мука и хлеб.'},
+        {id:'c-oil',name:'Масла и жиры',hint:'Растительные масла (подсолнечное, оливковое), сливочное масло и топленое масло.'},
+        {id:'c-sauce',name:'Специи, соусы и консервы',hint:'Соль, перец, сушеные травы, томатная паста, уксус, базовые соусы, а также консервированные овощи, рыба или тушенка.'}
+      ]},
+      {id:'c-drinks',name:'Напитки и прочее',hint:'',children:[
+        {id:'c-sweet',name:'Напитки и сладости',hint:'Питьевая вода, чай, кофе, соки, а также сахар, мед и базовые кондитерские изделия.'}
+      ]}
+    ];
+  }
+  function catIndex(){
+    const map=new Map();
+    categories.forEach(r=>{
+      map.set(r.id,{node:r,parent:null,path:r.name});
+      (r.children||[]).forEach(c=>map.set(c.id,{node:c,parent:r,path:r.name+' / '+c.name}));
+    });
+    return map;
+  }
+  const catPath=id=>{const i=catIndex().get(id);return i?i.path:'';};
+  const catLeaf=id=>{const i=catIndex().get(id);return i?i.node.name:'';};
+  function catOptionsFlat(){
+    let h='';
+    categories.forEach(r=>{
+      h+=`<option value="${esc(r.id)}">${esc(r.name)}</option>`;
+      (r.children||[]).forEach(c=>{h+=`<option value="${esc(c.id)}">· ${esc(c.name)}</option>`;});
+    });
+    return h;
+  }
+  function fillCatSelects(){
+    const idx=catIndex();
+    const f=$('#catFilter'),fv=ui.catFilter;
+    f.innerHTML='<option value="">Все категории</option><option value="none">Без категории</option>'+catOptionsFlat();
+    if(fv&&fv!=='none'&&!idx.has(fv)){ui.catFilter='';saveUI();}
+    f.value=ui.catFilter;
+    const r=$('#rateCat'),rv=r.value;
+    r.innerHTML='<option value="">Без категории</option>'+catOptionsFlat();
+    r.value=(rv&&idx.has(rv))?rv:'';
+  }
+  function ensureCatPath(str){
+    const parts=String(str).split('/').map(s=>s.trim()).filter(Boolean);
+    if(!parts.length)return '';
+    let root=categories.find(r=>r.name.toLowerCase()===parts[0].toLowerCase());
+    if(!root){root={id:uid(),name:parts[0],hint:'',children:[]};categories.push(root);}
+    if(parts.length===1)return root.id;
+    root.children=root.children||[];
+    let child=root.children.find(c=>c.name.toLowerCase()===parts[1].toLowerCase());
+    if(!child){child={id:uid(),name:parts[1],hint:''};root.children.push(child);}
+    return child.id;
+  }
+  function uncollapse(id){
+    const i=ui.collapsed.indexOf(id);
+    if(i>-1){ui.collapsed.splice(i,1);saveUI();}
+  }
 
   function seed(){
     const now=Date.now();
     const base=[[0,5,'Молоко 3,2 % · фермерское, стекло',2],[1,4,'Оливковое масло extra virgin, 500 мл',9],
       [2,5,'Тёмный шоколад 85 %, без сахара',26],[3,3,'Кофе в зёрнах, средняя обжарка',50],
       [4,2,'Минеральная вода с газом, 0,5 л',74],[5,4,'Паста из твёрдых сортов, №5',96],
-      [6,5,'Чай зелёный листовой, крупный лист',120],[7,1,'Печенье овсяное — слишком сладко',150]];
+      [6,5,'Чай зелёный листовой, крупный лист',120],[7,1,'Печенье овсяное — слишком сладко',150],
+      [10,5,'Филе охлаждённое, без кожи',5],[11,4,'Гала — сладкие и хрустящие',30]];
     products=base.map((b,i)=>({id:uid(),brand:DEMO[b[0]].b,name:DEMO[b[0]].n,code:ean13(DEMO[b[0]].c),
-      rating:b[1],note:b[2],createdAt:new Date(now-b[3]*3600000).toISOString(),order:i,demo:true}));
+      catId:DEMO[b[0]].cat,rating:b[1],note:b[2],createdAt:new Date(now-b[3]*3600000).toISOString(),order:i,demo:true}));
     persist();store.write(K_SEED,true);
   }
 
@@ -1245,11 +1423,20 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 
   /* ═══ ВЫБОРКА ═══ */
   function visible(){
-    const q=ui.q.trim().toLowerCase();
+    const q=ui.q.trim().toLowerCase(),idx=catIndex();
     let l=products.filter(p=>{
       if(ui.filter&&p.rating!==ui.filter)return false;
+      if(ui.catFilter){
+        if(ui.catFilter==='none'){if(p.catId&&idx.has(p.catId))return false;}
+        else{
+          const inf=idx.get(p.catId);
+          const match=p.catId===ui.catFilter||(inf&&inf.parent&&inf.parent.id===ui.catFilter);
+          if(!match)return false;
+        }
+      }
       if(!q)return true;
-      return (p.brand+' '+p.name+' '+p.code+' '+p.note).toLowerCase().indexOf(q)>-1;
+      const path=inf?inf.path:'';
+      return (p.brand+' '+p.name+' '+p.code+' '+p.note+' '+path).toLowerCase().indexOf(q)>-1;
     });
     const nw=(a,b)=>new Date(b.createdAt)-new Date(a.createdAt);
     if(ui.sort==='new')l.sort(nw);
@@ -1326,17 +1513,69 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       +'<button class="chip-add" id="addViewBtn"><svg class="ic ic-xs"><use href="#i-plus"/></svg>Сохранить вид</button>';
     $('#addViewBtn').addEventListener('click',openViewSheet);
   }
+  function renderCats(){
+    const idx=catIndex(),counts=new Map();
+    products.forEach(p=>{
+      const inf=idx.get(p.catId);if(!inf)return;
+      counts.set(p.catId,(counts.get(p.catId)||0)+1);
+      if(inf.parent)counts.set(inf.parent.id,(counts.get(inf.parent.id)||0)+1);
+    });
+    const noneCount=products.filter(p=>!idx.has(p.catId)).length;
+    const subs=categories.reduce((s,r)=>s+(r.children||[]).length,0);
+    $('#catSummary').textContent=`${categories.length} ${plural(categories.length,'раздел','раздела','разделов')} · ${subs} ${plural(subs,'подкатегория','подкатегории','подкатегорий')}`;
+    const noneLink=$('#catNoneLink');
+    noneLink.hidden=noneCount===0;
+    noneLink.textContent='Без категории: '+noneCount;
+    $('#catCountVal').textContent=`${categories.length} · ${subs}`;
+    const host=$('#catTree');
+    if(!categories.length){
+      host.innerHTML=`<div class="empty">
+        <svg viewBox="0 0 60 38"><path d="M4 4v30M9 4v30M14 4v22M19 4v30M25 4v22M30 4v30M36 4v30M41 4v22M46 4v30M52 4v30M56 4v30"/></svg>
+        <b>Дерево пустое</b><p>Создайте первый раздел кнопкой «Категория» сверху — или восстановите стандартное дерево из четырёх разделов.</p>
+        <button class="btn btn-primary" data-seed-cats><svg class="ic"><use href="#i-tree"/></svg>Стандартное дерево</button></div>`;
+    }else{
+      host.innerHTML=categories.map((r,ri)=>{
+        const kids=r.children||[];
+        const open=ui.collapsed.indexOf(r.id)<0;
+        const rc=counts.get(r.id)||0;
+        const kidHTML=kids.map(c=>{
+          const cc=counts.get(c.id)||0;
+          return `<div class="cat-kid" data-id="${esc(c.id)}">
+            <div class="cat-info"><b>${esc(c.name)}</b>${c.hint?`<span>${esc(c.hint)}</span>`:''}</div>
+            <button class="cat-count ${cc?'has':''}" data-count="${esc(c.id)}" title="Показать товары: ${esc(c.name)}" aria-label="Товаров в «${esc(c.name)}»: ${cc}">${cc}</button>
+            <div class="cat-actions"><button class="icon-btn sm" data-edit="${esc(c.id)}" aria-label="Изменить «${esc(c.name)}»"><svg class="ic"><use href="#i-edit"/></svg></button></div>
+          </div>`;
+        }).join('');
+        return `<div class="cat-root" data-id="${esc(r.id)}" style="--d:${Math.min(ri,8)}">
+          <div class="cat-row">
+            <button class="cat-toggle ${kids.length?'':'ghost'}" data-toggle="${esc(r.id)}" aria-expanded="${open}" aria-label="Свернуть или развернуть «${esc(r.name)}»"><svg class="ic"><use href="#i-chev"/></svg></button>
+            <div class="cat-info"><b>${esc(r.name)}</b>${r.hint?`<span>${esc(r.hint)}</span>`:(kids.length?`<span>${kids.length} ${plural(kids.length,'подкатегория','подкатегории','подкатегорий')}</span>`:'')}</div>
+            <button class="cat-count ${rc?'has':''}" data-count="${esc(r.id)}" title="Показать товары: ${esc(r.name)}" aria-label="Товаров в «${esc(r.name)}»: ${rc}">${rc}</button>
+            <div class="cat-actions">
+              <button class="icon-btn sm" data-add-child="${esc(r.id)}" aria-label="Добавить подкатегорию в «${esc(r.name)}»"><svg class="ic"><use href="#i-plus"/></svg></button>
+              <button class="icon-btn sm" data-edit="${esc(r.id)}" aria-label="Изменить «${esc(r.name)}»"><svg class="ic"><use href="#i-edit"/></svg></button>
+            </div>
+          </div>
+          ${kids.length?`<div class="cat-kids" ${open?'':'hidden'}>${kidHTML}</div>`:''}
+        </div>`;
+      }).join('');
+    }
+    fillCatSelects();
+  }
   function renderHistory(){
     const l=visible(),host=$('#historyList'),manual=ui.sort==='manual'&&!selectMode;
     $('#resultCount').textContent=goods(l.length)+(products.length!==l.length?` из ${products.length}`:'');
     $('#reorderHint').hidden=!manual;
+    $('#filterReset').hidden=!(ui.q.trim()||ui.filter||ui.catFilter);
     if(!l.length){
-      host.innerHTML=products.length?emptyHTML('Ничего не найдено','Измените поисковый запрос или снимите фильтр по оценке.',false)
-        :emptyHTML('История пуста','Отсканируйте штрих-код, укажите бренд и название, поставьте оценку — товар сохранится на устройстве.',true);
+      host.innerHTML=products.length?emptyHTML('Ничего не найдено','Измените поисковый запрос или снимите фильтры по оценке и категории.',false)
+        :emptyHTML('История пуста','Отсканируйте штрих-код, укажите бренд и название, выберите категорию и поставьте оценку — товар сохранится на устройстве.',true);
       $('#loadMore').hidden=true;
     }else{
       const shown=l.slice(0,limit);
-      host.innerHTML=shown.map((p,i)=>`<div class="item ${selection.has(p.id)?'is-sel':''} ${pulseId===p.id?'is-new':''}" data-id="${p.id}" style="--d:${Math.min(i,12)}">
+      host.innerHTML=shown.map((p,i)=>{
+        const leaf=catLeaf(p.catId);
+        return `<div class="item ${selection.has(p.id)?'is-sel':''} ${pulseId===p.id?'is-new':''}" data-id="${p.id}" style="--d:${Math.min(i,12)}">
         ${manual?`<button class="grip" aria-label="Переместить ${esc(p.code)}"><svg class="ic"><use href="#i-grip"/></svg></button>`:''}
         <button class="item-main" data-open="${p.id}">
           ${selectMode?`<span class="check"><svg class="ic"><use href="#i-check"/></svg></span>`:''}
@@ -1345,10 +1584,11 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
             <span class="item-name"><b>${esc(displayName(p))}</b>${p.demo?'<i class="tag-demo">демо</i>':''}</span>
             <span class="item-sub">${p.brand?esc(p.brand)+' · ':''}<i class="mono">${esc(p.code)}</i></span>
             <span class="item-note ${p.note?'':'empty'}">${esc(p.note||'Без комментария')}</span>
-            <span class="item-meta">${esc(fmtName(p.code))} · ${esc(rel(p.createdAt))}</span>
+            <span class="item-meta">${esc(fmtName(p.code))}${leaf?' · '+esc(leaf):''} · ${esc(rel(p.createdAt))}</span>
           </span>
           <svg class="ic ic-xs chev"><use href="#i-chev"/></svg>
-        </button></div>`).join('');
+        </button></div>`;
+      }).join('');
       const more=$('#loadMore');
       more.hidden=l.length<=limit;
       more.textContent='Показать ещё '+Math.min(50,l.length-limit);
@@ -1385,16 +1625,24 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   let queued=false;
   function renderAll(){
     if(queued)return;queued=true;
-    requestAnimationFrame(()=>{queued=false;renderStats();renderDist();renderRecent();renderChips();renderViews();renderHistory();renderData();updateStage();});
+    requestAnimationFrame(()=>{queued=false;renderStats();renderDist();renderRecent();renderChips();renderViews();renderCats();renderHistory();renderData();updateStage();});
   }
 
   /* ═══ НАВИГАЦИЯ ═══ */
   function go(name,silent){
-    if(['scan','history','data'].indexOf(name)<0)name='scan';
+    if(['scan','history','cats','data'].indexOf(name)<0)name='scan';
     ui.view=name;saveUI();
     $$('.view').forEach(v=>{const on=v.id==='view-'+name;v.hidden=!on;v.classList.toggle('is-active',on);});
     $$('.tab').forEach(t=>{const on=t.dataset.tab===name;t.classList.toggle('is-active',on);t.setAttribute('aria-selected',String(on));});
     if(!silent)$('#main').scrollTop=0;
+  }
+  function filterByCat(id){
+    ui.catFilter=id;ui.activeView=null;limit=50;saveUI();
+    $('#catFilter').value=id;
+    renderViews();renderHistory();
+    go('history');
+    toast('Фильтр: '+(id==='none'?'Без категории':catLeaf(id)),{duration:1800});
+    beep('tick');
   }
 
   /* ═══ CSV ═══ */
@@ -1405,7 +1653,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   function buildCSV(list){
     const s=settings.sep;
     const head=CSV_HEAD.join(s);
-    const rows=list.map(p=>[cell(p.brand,s),cell(p.name,s),cell(p.code,s),cell(p.rating,s),cell(p.note||'',s),cell(fmtCSV(p.createdAt),s)].join(s));
+    const rows=list.map(p=>[cell(p.brand,s),cell(p.name,s),cell(p.code,s),cell(catPath(p.catId),s),cell(p.rating,s),cell(p.note||'',s),cell(fmtCSV(p.createdAt),s)].join(s));
     return (settings.bom?'\uFEFF':'')+[head].concat(rows).join('\r\n')+'\r\n';
   }
   const csvBlob=list=>new Blob([buildCSV(list)],{type:'text/csv;charset=utf-8;'});
@@ -1471,33 +1719,40 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       const sep=first.split(';').length>first.split(',').length?';':',';
       const rows=parseCSV(text,sep);
       if(!rows.length){toast('Файл пуст');return;}
-      const isNew=rows[0].length>=6;
-      let idx=isNew?{brand:0,name:1,code:2,rating:3,note:4,date:5}:{brand:-1,name:-1,code:0,rating:1,note:2,date:3};
-      const firstCell=String(rows[0][0]||'').trim();
-      const hasHead=/бренд|наимен|назван|штрих|код|оцен|коммент|замет|дата|brand|name|code|rating|note|date/i.test(rows[0].join(' '))&&!/^\d{6,14}$/.test(firstCell);
+      const cols=rows[0].length;
+      let idx=cols>=7?{brand:0,name:1,code:2,cat:3,rating:4,note:5,date:6}
+        :cols>=6?{brand:0,name:1,code:2,cat:-1,rating:3,note:4,date:5}
+        :{brand:-1,name:-1,code:0,cat:-1,rating:1,note:2,date:3};
+      const firstCell=String(rows[0][idx.code]||'').trim();
+      const hasHead=/бренд|наимен|назван|штрих|код|категор|оцен|коммент|замет|дата|brand|name|code|categor|rating|note|date/i.test(rows[0].join(' '))&&!/^\d{6,14}$/.test(firstCell);
       if(hasHead)rows[0].forEach((hRaw,i)=>{
         const h=hRaw.trim().toLowerCase();
         if(/бренд|brand/.test(h))idx.brand=i;
         else if(/наимен|назван|товар|product|name/.test(h))idx.name=i;
         else if(/штрих|barcode|code|код/.test(h))idx.code=i;
+        else if(/категор|categor/.test(h))idx.cat=i;
         else if(/оцен|рейт|rating/.test(h))idx.rating=i;
         else if(/коммент|замет|note/.test(h))idx.note=i;
         else if(/дата|date|время/.test(h))idx.date=i;
       });
       const pick=(r,i)=>i>=0?String(r[i]||'').trim():'';
-      let added=0,skipped=0;
+      let added=0,skipped=0,catsMade=false;
+      const before=categories.length;
       (hasHead?rows.slice(1):rows).forEach(r=>{
         const code=pick(r,idx.code);
         if(!code||byCode(code)){skipped++;return;}
         const raw=pick(r,idx.date);
         const d=raw?new Date(raw.replace(' ','T')):new Date();
-        products.unshift({id:uid(),brand:pick(r,idx.brand),name:pick(r,idx.name),code,
+        const catStr=pick(r,idx.cat);
+        const catId=catStr?ensureCatPath(catStr):'';
+        products.unshift({id:uid(),brand:pick(r,idx.brand),name:pick(r,idx.name),code,catId,
           rating:clamp(parseInt(pick(r,idx.rating),10)||3,1,5),note:pick(r,idx.note),
           createdAt:(isNaN(d)?new Date():d).toISOString(),order:-1});
         added++;
       });
+      catsMade=categories.length!==before||added>0;
       products.forEach((p,i)=>p.order=i);
-      persist();renderAll();beep('save');
+      persist();if(catsMade)saveCats();renderAll();beep('save');
       toast(`Импортировано: ${added} · пропущено: ${skipped}`,{duration:4200});
     }catch(e){toast('Не удалось прочитать CSV');beep('err');}
   }
@@ -1536,6 +1791,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     $('#detailRateNum').textContent=p.rating+'/5';
     $('#detailRateWord').textContent=WORDS[p.rating];
     const n=$('#detailNote');n.textContent=p.note||'Комментарий не добавлен';n.classList.toggle('empty',!p.note);
+    $('#detailCat').textContent=catPath(p.catId)||'Без категории';
     $('#detailCreated').textContent=fmtFull(p.createdAt);
     $('#detailUpdatedRow').hidden=!p.updatedAt;
     if(p.updatedAt)$('#detailUpdated').textContent=fmtFull(p.updatedAt);
@@ -1552,6 +1808,9 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     $('#rateCode').value=o.code;
     $('#rateBrand').value=o.brand||'';
     $('#rateName').value=o.name||'';
+    fillCatSelects();
+    const idx=catIndex();
+    $('#rateCat').value=(o.catId&&idx.has(o.catId))?o.catId:'';
     const ok=checksum(o.code);
     $('#rateTags').innerHTML=`<span class="tag">${esc(o.format||fmtName(o.code))}</span>`+
       (ok===true?'<span class="tag ok"><svg class="ic"><use href="#i-check"/></svg>Контрольная сумма верна</span>'
@@ -1588,10 +1847,11 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     }
     const brand=$('#rateBrand').value.trim();
     const name=$('#rateName').value.trim();
+    const catId=$('#rateCat').value;
     const note=$('#rateNote').value.trim();
     if(ctx.editId){
       const p=byId(ctx.editId);
-      if(p){p.brand=brand;p.name=name;p.rating=ctx.rating;p.note=note;p.updatedAt=new Date().toISOString();delete p.demo;pulseId=p.id;}
+      if(p){p.brand=brand;p.name=name;p.catId=catId;p.rating=ctx.rating;p.note=note;p.updatedAt=new Date().toISOString();delete p.demo;pulseId=p.id;}
       persist();renderAll();closeSheet($('#sheetRate'));beep('save');haptic(12);
       toast('💾 Изменения сохранены');return;
     }
@@ -1600,7 +1860,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       closeSheet($('#sheetRate'));beep('dup');
       toast('✅ Уже оценено',{action:'Открыть',onAction:()=>openDetail(dup.id)});return;
     }
-    const p={id:uid(),brand,name,code:ctx.code,rating:ctx.rating,note,createdAt:new Date().toISOString(),order:-1};
+    const p={id:uid(),brand,name,code:ctx.code,catId,rating:ctx.rating,note,createdAt:new Date().toISOString(),order:-1};
     products.unshift(p);products.forEach((x,i)=>x.order=i);
     pulseId=p.id;persist();renderAll();closeSheet($('#sheetRate'));beep('save');haptic(16);
     toast(`💾 Сохранено · ${ctx.rating}/5`,{action:'История',onAction:()=>go('history')});
@@ -1653,11 +1913,120 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     return ean13(s);
   }
 
+  /* ═══ РЕДАКТОР КАТЕГОРИЙ ═══ */
+  const catCtx={id:null,isNew:false};
+  function findCatArr(id){
+    if(categories.some(r=>r.id===id))return{arr:categories,parent:null};
+    for(const r of categories){
+      const kids=r.children||[];
+      if(kids.some(c=>c.id===id))return{arr:kids,parent:r};
+    }
+    return null;
+  }
+  function openCatSheet(o){
+    catCtx.id=o.id||null;catCtx.isNew=!o.id;
+    const idx=catIndex();
+    const info=o.id?idx.get(o.id):null;
+    if(o.id&&!info)return;
+    const node=info?info.node:null;
+    const isRoot=info&&!info.parent;
+    $('#catTitle').textContent=catCtx.isNew?(o.parentId?'Новая подкатегория':'Новая категория'):'Изменить категорию';
+    $('#catName').value=node?node.name:'';
+    $('#catHint').value=node?(node.hint||''):'';
+    const parentSel=$('#catParent');
+    let opts='<option value="">— Корневая категория —</option>';
+    categories.forEach(r=>{if(r.id!==catCtx.id)opts+=`<option value="${esc(r.id)}">${esc(r.name)}</option>`;});
+    parentSel.innerHTML=opts;
+    const locked=isRoot&&node&&(node.children||[]).length>0;
+    parentSel.disabled=!!locked;
+    $('#catParentNote').hidden=!locked;
+    parentSel.value=catCtx.isNew?(o.parentId||''):(info&&info.parent?info.parent.id:'');
+    $('#catOrderRow').hidden=catCtx.isNew;
+    $('#catDelete').hidden=catCtx.isNew;
+    $('#catSave').innerHTML=catCtx.isNew?'<svg class="ic"><use href="#i-plus"/></svg>Создать':'<svg class="ic"><use href="#i-check"/></svg>Сохранить';
+    refreshCatOrder();
+    openSheet($('#sheetCat'));
+    if(catCtx.isNew)setTimeout(()=>{try{$('#catName').focus();}catch(e){}},280);
+  }
+  function refreshCatOrder(){
+    if(catCtx.isNew||!catCtx.id)return;
+    const loc=findCatArr(catCtx.id);if(!loc)return;
+    const i=loc.arr.findIndex(n=>n.id===catCtx.id);
+    $('#catUp').disabled=i<=0;
+    $('#catDown').disabled=i>=loc.arr.length-1;
+  }
+  function moveCat(dir){
+    const loc=findCatArr(catCtx.id);if(!loc)return;
+    const i=loc.arr.findIndex(n=>n.id===catCtx.id),j=i+dir;
+    if(j<0||j>=loc.arr.length)return;
+    const t=loc.arr[i];loc.arr[i]=loc.arr[j];loc.arr[j]=t;
+    saveCats();renderAll();refreshCatOrder();beep('tick');haptic(6);
+  }
+  function saveCat(){
+    const name=$('#catName').value.trim();
+    if(!name){
+      const el=$('#catName');el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');
+      toast('Введите название категории');beep('err');return;
+    }
+    const hint=$('#catHint').value.trim();
+    const parentId=$('#catParent').disabled?'':$('#catParent').value;
+    if(catCtx.isNew){
+      const node={id:uid(),name,hint};
+      if(parentId){
+        const parent=categories.find(r=>r.id===parentId);
+        if(parent){parent.children=parent.children||[];parent.children.push(node);uncollapse(parent.id);}
+        else categories.push(Object.assign(node,{children:[]}));
+      }else categories.push(Object.assign(node,{children:[]}));
+      saveCats();renderAll();closeSheet($('#sheetCat'));beep('save');haptic(12);
+      toast('Категория «'+name+'» создана');
+      return;
+    }
+    const loc=findCatArr(catCtx.id);if(!loc){closeSheet($('#sheetCat'));return;}
+    const node=loc.arr.find(n=>n.id===catCtx.id);
+    node.name=name;node.hint=hint;
+    const currentParentId=loc.parent?loc.parent.id:'';
+    if(!$('#catParent').disabled&&parentId!==currentParentId){
+      loc.arr.splice(loc.arr.findIndex(n=>n.id===catCtx.id),1);
+      if(parentId){
+        const parent=categories.find(r=>r.id===parentId);
+        if(parent){parent.children=parent.children||[];parent.children.push(node);uncollapse(parent.id);}
+        else categories.push(node);
+      }else{node.children=node.children||[];categories.push(node);}
+    }
+    saveCats();renderAll();closeSheet($('#sheetCat'));beep('save');haptic(12);
+    toast('Категория сохранена');
+  }
+  async function deleteCat(){
+    const loc=findCatArr(catCtx.id);if(!loc)return;
+    const node=loc.arr.find(n=>n.id===catCtx.id);
+    const ids=new Set([node.id]);(node.children||[]).forEach(c=>ids.add(c.id));
+    const affected=products.filter(p=>ids.has(p.catId)).length;
+    const kids=(node.children||[]).length;
+    const ok=await ask('Удалить «'+node.name+'»?',
+      (kids?`Подкатегории (${kids}) тоже будут удалены. `:'')+
+      (affected?`${goods(affected)} останутся в истории без категории. `:'Товары не пострадают. ')+
+      'Отмена доступна 6 секунд.','Удалить');
+    if(!ok)return;
+    const snapCats=JSON.parse(JSON.stringify(categories));
+    const snapAssign=products.map(p=>[p.id,p.catId]);
+    loc.arr.splice(loc.arr.findIndex(n=>n.id===catCtx.id),1);
+    products.forEach(p=>{if(ids.has(p.catId))p.catId='';});
+    if(ui.catFilter&&ids.has(ui.catFilter)){ui.catFilter='';saveUI();}
+    ui.collapsed=ui.collapsed.filter(id=>!ids.has(id));saveUI();
+    saveCats();persist();renderAll();closeSheet($('#sheetCat'));beep('del');haptic(12);
+    toast('Категория удалена',{action:'Отменить',duration:6500,onAction:()=>{
+      categories=snapCats;
+      snapAssign.forEach(([id,c])=>{const p=byId(id);if(p)p.catId=c;});
+      saveCats();persist();renderAll();toast('Категория восстановлена');beep('save');
+    }});
+  }
+
   /* ═══ СОХРАНЁННЫЕ ВИДЫ ═══ */
   function openViewSheet(){
     $('#viewName').value='';
     const parts=[];
     parts.push(ui.filter?`оценка ${ui.filter}★`:'все оценки');
+    if(ui.catFilter)parts.push(ui.catFilter==='none'?'без категории':'категория «'+catLeaf(ui.catFilter)+'»');
     if(ui.q.trim())parts.push(`поиск «${ui.q.trim()}»`);
     const ss=$('#sortSelect');
     parts.push(ss.options[ss.selectedIndex].textContent.toLowerCase());
@@ -1667,14 +2036,15 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   }
   function saveView(){
     const name=$('#viewName').value.trim()||'Вид '+(views.length+1);
-    const v={id:uid(),name:name.slice(0,24),q:ui.q,filter:ui.filter,sort:ui.sort};
+    const v={id:uid(),name:name.slice(0,24),q:ui.q,filter:ui.filter,cat:ui.catFilter,sort:ui.sort};
     views.push(v);ui.activeView=v.id;saveViews();saveUI();renderViews();
     closeSheet($('#sheetView'));beep('save');toast('Вид «'+v.name+'» сохранён');
   }
   function applyView(id){
     const v=views.find(x=>x.id===id);if(!v)return;
-    ui.q=v.q;ui.filter=v.filter;ui.sort=v.sort;ui.activeView=v.id;limit=50;
+    ui.q=v.q;ui.filter=v.filter;ui.catFilter=v.cat||'';ui.sort=v.sort;ui.activeView=v.id;limit=50;
     $('#searchInput').value=v.q;$('#searchClear').hidden=!v.q;$('#sortSelect').value=v.sort;
+    fillCatSelects();
     saveUI();renderChips();renderViews();renderHistory();beep('tick');
     toast('Вид «'+v.name+'» применён',{duration:1800});
   }
@@ -2136,11 +2506,21 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       ui.filter=+c.dataset.filter;ui.activeView=null;limit=50;saveUI();
       renderChips();renderViews();renderHistory();beep('tick');
     });
+    $('#catFilter').addEventListener('change',e=>{
+      ui.catFilter=e.target.value;ui.activeView=null;limit=50;saveUI();
+      renderViews();renderHistory();beep('tick');
+    });
     const ss=$('#sortSelect');ss.value=ui.sort;
     ss.addEventListener('change',()=>{
       ui.sort=ss.value;ui.activeView=null;
       if(ui.sort==='manual')products.forEach((p,i)=>{if(typeof p.order!=='number')p.order=i;});
       saveUI();renderViews();renderHistory();
+    });
+    $('#filterReset').addEventListener('click',()=>{
+      ui.q='';ui.filter=0;ui.catFilter='';ui.activeView=null;limit=50;saveUI();
+      si.value='';$('#searchClear').hidden=true;$('#catFilter').value='';
+      renderChips();renderViews();renderHistory();beep('tick');
+      toast('Фильтры сброшены',{duration:1500});
     });
     $('#loadMore').addEventListener('click',()=>{limit+=50;renderHistory();});
     $('#quickExport').addEventListener('click',()=>download(visible()));
@@ -2176,6 +2556,35 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     $('#demoRemove').addEventListener('click',killDemo);
     $('#demoBtn').addEventListener('click',killDemo);
 
+    /* категории */
+    $('#addRootBtn').addEventListener('click',()=>openCatSheet({parentId:''}));
+    $('#catNoneLink').addEventListener('click',()=>filterByCat('none'));
+    $('#catTree').addEventListener('click',e=>{
+      const seedBtn=e.target.closest('[data-seed-cats]');
+      if(seedBtn){
+        categories=defaultCats();saveCats();renderAll();beep('save');
+        toast('Стандартное дерево создано');return;
+      }
+      const tog=e.target.closest('[data-toggle]');
+      if(tog){
+        const id=tog.dataset.toggle;
+        const i=ui.collapsed.indexOf(id);
+        if(i>-1)ui.collapsed.splice(i,1);else ui.collapsed.push(id);
+        saveUI();renderCats();beep('tick');return;
+      }
+      const cnt=e.target.closest('[data-count]');
+      if(cnt){filterByCat(cnt.dataset.count);return;}
+      const add=e.target.closest('[data-add-child]');
+      if(add){openCatSheet({parentId:add.dataset.addChild});return;}
+      const ed=e.target.closest('[data-edit]');
+      if(ed){openCatSheet({id:ed.dataset.edit});return;}
+    });
+    $('#catSave').addEventListener('click',saveCat);
+    $('#catName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveCat();}});
+    $('#catUp').addEventListener('click',()=>moveCat(-1));
+    $('#catDown').addEventListener('click',()=>moveCat(1));
+    $('#catDelete').addEventListener('click',deleteCat);
+
     $$('#sepSeg .seg-btn').forEach(b=>b.addEventListener('click',()=>{settings.sep=b.dataset.sep;saveSet();renderData();beep('tick');}));
     $('#bomSwitch').addEventListener('click',()=>{settings.bom=!settings.bom;saveSet();renderData();});
     $('#contSwitch').addEventListener('click',()=>{
@@ -2191,7 +2600,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     $('#importFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)importCSV(f);e.target.value='';});
     $('#clearBtn').addEventListener('click',async()=>{
       if(!products.length){toast('История уже пуста');return;}
-      const ok=await ask('Очистить всю историю?',`Будет удалено ${goods(products.length)} из localStorage. Отмена доступна 6 секунд.`,'Очистить');
+      const ok=await ask('Очистить всю историю?',`Будет удалено ${goods(products.length)} из localStorage. Категории сохранятся. Отмена доступна 6 секунд.`,'Очистить');
       if(!ok)return;
       const ids=products.map(p=>p.id);selectMode=false;selection.clear();
       removeMany(ids,'🗑 История очищена');
@@ -2227,7 +2636,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     $('#detailEdit').addEventListener('click',()=>{
       const p=byId(detailId);if(!p)return;
       closeSheet($('#sheetDetail'));
-      setTimeout(()=>openRate({code:p.code,brand:p.brand,name:p.name,rating:p.rating,note:p.note,editId:p.id}),230);
+      setTimeout(()=>openRate({code:p.code,brand:p.brand,name:p.name,catId:p.catId,rating:p.rating,note:p.note,editId:p.id}),230);
     });
     $('#detailDelete').addEventListener('click',async()=>{
       const p=byId(detailId);if(!p)return;
@@ -2293,7 +2702,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
   function init(){
     let loaded=store.read(K_DATA,null);
     if(!Array.isArray(loaded)){
-      const old=store.read(K_OLD,null);           /* миграция данных прежней версии */
+      const old=store.read(K_OLD,null);
       if(Array.isArray(old)){loaded=old;store.write(K_DATA,old);}
     }
     if(Array.isArray(loaded))products=loaded.filter(p=>p&&p.code);
@@ -2302,6 +2711,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
       if(!p.id)p.id=uid();
       p.brand=p.brand||'';
       p.name=p.name||'';
+      p.catId=p.catId||'';
       p.rating=clamp(parseInt(p.rating,10)||3,1,5);
       p.note=p.note||'';
       if(!p.createdAt)p.createdAt=new Date().toISOString();
@@ -2309,6 +2719,10 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     });
     if(Array.isArray(loaded))persist();
     const v=store.read(K_VIEWS,[]);views=Array.isArray(v)?v:[];
+    const c=store.read(K_CATS,null);
+    categories=Array.isArray(c)?c:defaultCats();
+    categories.forEach(r=>{r.children=Array.isArray(r.children)?r.children:[];r.hint=r.hint||'';});
+    if(!Array.isArray(c))saveCats();
 
     viewport();icon();bind();net();clock();syncTheme();initPWA();
 
@@ -2340,8 +2754,8 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 
 
               <script>
-                              /* service-worker.js — офлайн-кэш BiteRate v3.0.0 */
-const VERSION = 'biterate-v3.0.0';
+                              /* service-worker.js — офлайн-кэш BiteRate v3.1.0 */
+const VERSION = 'biterate-v3.1.0';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 
@@ -2356,11 +2770,15 @@ self.addEventListener('install', event => {
     }));
     await Promise.all(CDN_ASSETS.map(async url => {
       try {
-        const res = await fetch(new Request(url, { mode: 'no-cors', cache: 'reload' }));
-        if (res) await cache.put(url, res);
+        const res = await fetch(new Request(url, { mode: 'cors', cache: 'reload' }));
+        if (res && res.ok) { await cache.put(url, res.clone()); return; }
+      } catch (e) {}
+      try {
+        const opaque = await fetch(new Request(url, { mode: 'no-cors', cache: 'reload' }));
+        if (opaque) await cache.put(url, opaque);
       } catch (e) {}
     }));
-    self.skipWaiting();
+    await self.skipWaiting();
   })());
 });
 
@@ -2376,26 +2794,28 @@ self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-async function cacheFirst(request, cacheName) {
+async function staleWhileRevalidate(event, cacheName) {
   const cache = await caches.open(cacheName);
+  const request = event.request;
   const hit = await cache.match(request, { ignoreVary: true });
-  if (hit) {
-    fetch(request).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) cache.put(request, res.clone());
-    }).catch(() => {});
-    return hit;
-  }
-  try {
-    const res = await fetch(request);
-    if (res && (res.ok || res.type === 'opaque')) cache.put(request, res.clone());
-    return res;
-  } catch (e) {
+  const network = (async () => {
     try {
-      const fb = await fetch(new Request(request.url, { mode: 'no-cors' }));
-      if (fb) { cache.put(request, fb.clone()); return fb; }
-    } catch (e2) {}
-    return new Response('Offline resource unavailable', { status: 504, statusText: 'Offline' });
-  }
+      const res = await fetch(request);
+      if (res && (res.ok || res.type === 'opaque')) await cache.put(request, res.clone());
+      return res;
+    } catch (e) { return null; }
+  })();
+  if (hit) { event.waitUntil(network); return hit; }
+  const fresh = await network;
+  if (fresh) return fresh;
+  try {
+    const opaque = await fetch(new Request(request.url, { mode: 'no-cors' }));
+    if (opaque) { await cache.put(request, opaque.clone()); return opaque; }
+  } catch (e) {}
+  return new Response('Offline resource unavailable', {
+    status: 504, statusText: 'Offline',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+  });
 }
 
 self.addEventListener('fetch', event => {
@@ -2407,14 +2827,14 @@ self.addEventListener('fetch', event => {
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
+      const cache = await caches.open(SHELL);
       try {
         const res = await fetch(request);
-        const cache = await caches.open(SHELL);
-        cache.put('./index.html', res.clone());
+        if (res && res.ok) event.waitUntil(cache.put('./index.html', res.clone()));
         return res;
       } catch (e) {
-        const cache = await caches.open(SHELL);
-        const hit = (await cache.match('./index.html')) || (await cache.match('./'));
+        const hit = (await cache.match('./index.html', { ignoreVary: true })) ||
+                    (await cache.match('./', { ignoreVary: true }));
         return hit || new Response(
           '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>BiteRate</title></head>' +
           '<body style="font-family:-apple-system,sans-serif;display:grid;place-items:center;height:100vh;margin:0;text-align:center;padding:24px">' +
@@ -2427,12 +2847,12 @@ self.addEventListener('fetch', event => {
   }
 
   if (url.origin === self.location.origin) {
-    event.respondWith(cacheFirst(request, SHELL));
+    event.respondWith(staleWhileRevalidate(event, SHELL));
     return;
   }
 
   if (CDN_ASSETS.some(asset => request.url.startsWith(asset.split('@')[0]))) {
-    event.respondWith(cacheFirst(request, RUNTIME));
+    event.respondWith(staleWhileRevalidate(event, RUNTIME));
   }
 });
 
