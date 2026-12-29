@@ -1,19 +1,4 @@
-
-                        <!DOCTYPE html>
-                        <html lang="en">
-                        <head>
-                            <meta charset="UTF-8">
-                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              <style>
-                body {
-                  background-color: white; /* Ensure the iframe has a white background */
-                }
-
-                
-              </style>
-                        </head>
-                        <body>
-                            <!-- index.html · Local Product Scanner · PWA (самодостаточный файл: разметка + стили + логика) -->
+<!-- index.html · Local Product Scanner v2.1.0 · PWA (разметка + стили + логика в одном файле) -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -30,7 +15,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" id="appleIcon">
+<link rel="apple-touch-icon" href="assets/icon.svg" id="appleIcon">
 <style>
 /* ═══════════ TOKENS ═══════════ */
 *,*::before,*::after{box-sizing:border-box}
@@ -141,9 +126,6 @@ b{font-weight:650}
 .view-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}
 .view-head-actions{display:flex;align-items:center;gap:6px}
 .foot-note{display:flex;gap:7px;font-size:11px;color:var(--muted-2);line-height:1.55;padding:16px 4px 4px}
-.rule{height:12px;margin:2px 0 14px;opacity:.5;
-  background:repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 4px,#000 4px 6px,transparent 6px 9px,#000 9px 10px,transparent 10px 15px);
-  -webkit-mask-image:linear-gradient(90deg,#000,transparent);mask-image:linear-gradient(90deg,#000,transparent)}
 
 /* ═══════════ VIEWS / CARDS ═══════════ */
 .view{display:none}
@@ -335,7 +317,9 @@ b{font-weight:650}
 /* ═══════════ SCANNER ═══════════ */
 .scanner{position:absolute;inset:0;z-index:60;background:#000;overflow:hidden;animation:fade .3s var(--ease) backwards}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+/* Превью камеры НИКОГДА не поворачивается: ориентацию кадра решает декодер, а не CSS */
+.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;
+  transform:none!important;-webkit-transform:none!important}
 .scan-shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 32%,rgba(0,0,0,.6) 80%)}
 .scan-frame,.demo-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);width:min(78%,320px);aspect-ratio:1.62/1}
 .scan-frame{border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.36);overflow:hidden}
@@ -367,7 +351,7 @@ b{font-weight:650}
   border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:12.5px;font-weight:550;max-width:100%}
 .scan-status span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scan-dot{width:6px;height:6px;border-radius:99px;background:#fff;animation:pulse 1.3s ease-in-out infinite;flex:none}
-.scan-hint{color:rgba(255,255,255,.6);font-size:11px;text-align:center}
+.scan-hint{color:rgba(255,255,255,.6);font-size:11px;text-align:center;line-height:1.45;max-width:320px}
 .scan-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .scan-pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border-radius:99px;
   border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12.5px;font-weight:600;transition:all .2s var(--ease)}
@@ -761,10 +745,11 @@ textarea:focus{border-color:#000;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
         </section>
 
         <section class="card" style="--i:6">
-          <div class="card-head"><h3>Приложение</h3><span class="muted-xs">v2.0.0</span></div>
+          <div class="card-head"><h3>Приложение</h3><span class="muted-xs">v2.1.0</span></div>
           <div class="kv"><span>Режим</span><b id="modeVal">Браузер</b></div>
           <div class="kv"><span>Офлайн-кэш</span><b id="swVal">—</b></div>
           <div class="kv"><span>Движок сканера</span><b id="engineVal">ZXing</b></div>
+          <div class="kv"><span>Ориентация кадра</span><b id="orientVal">авто 0° / 90°</b></div>
           <button class="btn btn-outline" id="updateBtn"><svg class="ic"><use href="#i-refresh"/></svg>Проверить обновления</button>
           <button class="btn btn-ghost" id="helpBtn2"><svg class="ic"><use href="#i-info"/></svg>Инструкция по установке</button>
         </section>
@@ -799,7 +784,7 @@ textarea:focus{border-color:#000;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
       </div>
       <div class="scan-bottom">
         <div class="scan-status"><span class="scan-dot"></span><span id="scanStatusText">Запрос доступа к камере…</span></div>
-        <p class="scan-hint">Держите код внутри рамки · 15–25 см от камеры</p>
+        <p class="scan-hint" id="scanHint">Держите код внутри рамки · 15–25 см от камеры</p>
         <div class="scan-actions">
           <button class="scan-pill" id="scanManual"><svg class="ic ic-xs"><use href="#i-keyboard"/></svg>Вручную</button>
           <button class="scan-pill" id="scanCont" aria-pressed="false"><svg class="ic ic-xs"><use href="#i-refresh"/></svg>Серия: выкл</button>
@@ -937,19 +922,16 @@ textarea:focus{border-color:#000;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
           <p>Откройте ссылку в <b>Safari</b> → «Поделиться» → «На экран „Домой“» → «Добавить». Приложение запустится в полноэкранном режиме, без адресной строки.</p></div>
         <div class="help-sec"><span class="eyebrow">02 · HTTPS</span><h4>Камере нужно защищённое соединение</h4>
           <p>iOS даёт доступ к камере только по HTTPS (или на localhost). Разместите файлы на GitHub Pages, Netlify или Vercel — это бесплатно. Без камеры работают ручной ввод и демо-скан.</p></div>
-        <div class="help-sec"><span class="eyebrow">03 · Офлайн</span><h4>Работает без интернета</h4>
+        <div class="help-sec"><span class="eyebrow">03 · Ориентация</span><h4>Картинка всегда прямая</h4>
+          <p>Превью камеры не поворачивается искусственно. Декодер сам анализирует кадр в двух ориентациях — 0° и 90° — поэтому код читается и в портретном, и в альбомном положении телефона.</p></div>
+        <div class="help-sec"><span class="eyebrow">04 · Офлайн</span><h4>Работает без интернета</h4>
           <p>Service Worker кэширует приложение и библиотеку сканера при первой загрузке. Дальше сеть не используется вообще: всё считается на устройстве.</p></div>
-        <div class="help-sec"><span class="eyebrow">04 · CSV</span><h4>Куда попадает файл</h4>
+        <div class="help-sec"><span class="eyebrow">05 · CSV</span><h4>Куда попадает файл</h4>
           <p>«Скачать CSV» сохраняет <b>products.csv</b> в «Загрузки» Safari. Перенесите его в нужную папку через «Файлы». Кнопка «Поделиться» открывает системный лист и позволяет сохранить сразу в выбранную папку.</p></div>
-        <div class="help-sec"><span class="eyebrow">05 · Работа со списком</span><h4>Поиск, виды, порядок</h4>
+        <div class="help-sec"><span class="eyebrow">06 · Работа со списком</span><h4>Поиск, виды, порядок</h4>
           <p>Фильтруйте по оценке, ищите по коду и заметке, сохраняйте наборы фильтров как «виды». В режиме «Мой порядок» записи перетаскиваются за ⠿. Кнопка «Выбрать» включает массовый экспорт и удаление с отменой.</p></div>
-        <div class="help-sec"><span class="eyebrow">06 · Приватность</span><h4>Только ваше устройство</h4>
+        <div class="help-sec"><span class="eyebrow">07 · Приватность</span><h4>Только ваше устройство</h4>
           <p>Записи лежат в localStorage. Нет бэкенда, нет запросов к базам товаров, нет аналитики и трекеров.</p></div>
-        <div class="help-sec"><span class="eyebrow">07 · Структура</span><h4>Файлы проекта</h4>
-          <pre class="tree">index.html · разметка + стили + логика
-manifest.json · настройки PWA
-service-worker.js · офлайн-кэш
-assets/icon.svg · иконка</pre></div>
       </div>
       <div class="sheet-foot"><button class="btn btn-primary" data-close>Понятно</button></div>
     </section>
@@ -1256,8 +1238,7 @@ assets/icon.svg · иконка</pre></div>
       <button class="vc-main" data-view="${v.id}">${esc(v.name)}</button>
       <button class="vc-x" data-view-del="${v.id}" aria-label="Удалить вид ${esc(v.name)}"><svg class="ic"><use href="#i-close"/></svg></button></span>`).join('')
       +'<button class="chip-add" id="addViewBtn"><svg class="ic ic-xs"><use href="#i-plus"/></svg>Сохранить вид</button>';
-    const add=$('#addViewBtn');
-    add.addEventListener('click',openViewSheet);
+    $('#addViewBtn').addEventListener('click',openViewSheet);
   }
   function renderHistory(){
     const l=visible(),host=$('#historyList'),manual=ui.sort==='manual'&&!selectMode;
@@ -1572,8 +1553,9 @@ assets/icon.svg · иконка</pre></div>
     const parts=[];
     parts.push(ui.filter?`оценка ${ui.filter}★`:'все оценки');
     if(ui.q.trim())parts.push(`поиск «${ui.q.trim()}»`);
-    parts.push($('#sortSelect').options[$('#sortSelect').selectedIndex].textContent.toLowerCase());
-    $('#viewSummary').textContent='Будет сохранено: '+parts.join(' · ')+`.`;
+    const ss=$('#sortSelect');
+    parts.push(ss.options[ss.selectedIndex].textContent.toLowerCase());
+    $('#viewSummary').textContent='Будет сохранено: '+parts.join(' · ')+'.';
     openSheet($('#sheetView'));
     setTimeout(()=>{try{$('#viewName').focus();}catch(e){}},280);
   }
@@ -1591,7 +1573,7 @@ assets/icon.svg · иконка</pre></div>
     toast('Вид «'+v.name+'» применён',{duration:1800});
   }
 
-  /* ═══ СКАНЕР ═══ */
+  /* ═══ ЗАГРУЗКА ZXING ═══ */
   let zxPromise=null;
   function loadZX(){
     if(window.ZXing)return Promise.resolve(window.ZXing);
@@ -1605,33 +1587,20 @@ assets/icon.svg · иконка</pre></div>
     }).catch(e=>{zxPromise=null;throw e;});
     return zxPromise;
   }
-  
-  // Определяем текущую ориентацию устройства
-  function getOrientationAngle() {
-    if (window.screen && window.screen.orientation) {
-      return window.screen.orientation.angle || 0;
-    }
-    return window.orientation || 0;
-  }
-  
-  // Применяем CSS трансформацию к видео для корректного отображения
-  function applyVideoOrientation(videoEl) {
-    const angle = getOrientationAngle();
-    // Для портретного режима на iOS часто требуется поворот на 90 градусов
-    const isPortrait = window.innerHeight > window.innerWidth;
-    const rotation = isPortrait ? 90 : 0;
-    
-    videoEl.style.transform = `rotate(${rotation}deg)`;
-    videoEl.style.transformOrigin = 'center center';
-    
-    // Также устанавливаем object-fit для правильного масштабирования
-    videoEl.style.objectFit = 'cover';
-  }
-  
+
+  /* ═══ СКАНЕР ═══
+     Превью (<video>) никогда не трансформируется — картинка всегда прямая.
+     Ориентацию compensирует декодер: кадр анализируется как есть (0°) и повёрнутым на 90°. */
   const scanner={
-    el:$('#scanner'),video:$('#video'),reader:null,stream:null,active:false,busy:false,
-    demo:false,demoTimer:0,deviceId:null,devices:[],torch:false,last:'',lastAt:0,raf:0,detector:null,engine:'—',
+    el:$('#scanner'),video:$('#video'),
+    stream:null,active:false,busy:false,demo:false,demoTimer:0,
+    deviceId:null,devices:[],torch:false,last:'',lastAt:0,
+    raf:0,lastScan:0,ticks:0,scanning:false,rotFirst:false,startedAt:0,hintShown:false,
+    zx:null,reader:null,detector:null,engine:'—',
+    base:null,baseCtx:null,band:null,bandCtx:null,_loop:null,
+
     status(t){$('#scanStatusText').textContent=t;},
+    hint(t){$('#scanHint').textContent=t;},
     fail(title,text){
       $('#scanErrTitle').textContent=title;$('#scanErrText').textContent=text;
       $('#scanError').hidden=false;this.stopStream();beep('err');
@@ -1642,34 +1611,20 @@ assets/icon.svg · иконка</pre></div>
       b.setAttribute('aria-pressed',String(settings.continuous));
       b.innerHTML=`<svg class="ic ic-xs"><use href="#i-refresh"/></svg>Серия: ${settings.continuous?'вкл':'выкл'}`;
     },
+
     async start(){
       if(this.busy||this.active)return;
       this.busy=true;this.demo=false;$('#demoCard').hidden=true;this.show();
       this.status('Запрос доступа к камере…');
+      this.hint('Держите код внутри рамки · 15–25 см от камеры');
+      this.video.style.transform='none';           /* превью строго без поворота */
       const secure=window.isSecureContext||['localhost','127.0.0.1'].indexOf(location.hostname)>-1;
       if(!secure){this.busy=false;this.fail('Нужен HTTPS','iOS Safari даёт доступ к камере только на защищённом соединении. Разместите файлы на GitHub Pages / Netlify / Vercel — или используйте демо-скан и ручной ввод.');return;}
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){this.busy=false;this.fail('Камера не поддерживается','Этот браузер не отдаёт видеопоток. Используйте демо-скан или ручной ввод.');return;}
-      
       try{
-        // Запрашиваем видео с явным указанием ориентации
-        const constraints = {
-          video: {
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-            facingMode: { ideal: 'environment' },
-            // Добавляем параметры для лучшей работы с ориентацией на iOS
-            aspectRatio: { ideal: 1.777 }, // 16:9
-            frameRate: { ideal: 30 }
-          },
-          audio: false
-        };
-        
-        // Если есть сохраненный deviceId, используем его
-        if(this.deviceId) {
-          constraints.video.deviceId = { exact: this.deviceId };
-        }
-        
-        this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+        const v={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
+        if(this.deviceId)v.deviceId={exact:this.deviceId};else v.facingMode={ideal:'environment'};
+        this.stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
       }catch(err){
         this.busy=false;const n=err&&err.name;
         if(n==='NotAllowedError'||n==='SecurityError')this.fail('Доступ к камере запрещён','Настройки iPhone → Safari → Камера → «Разрешить». Затем нажмите «Повторить» или откройте демо-скан.');
@@ -1677,80 +1632,164 @@ assets/icon.svg · иконка</pre></div>
         else this.fail('Не удалось включить камеру',(err&&err.message)||'Неизвестная ошибка устройства.');
         return;
       }
-      
-      this.active=true;this.status('Загрузка декодера…');
-      
-      // Применяем ориентацию к видео элементу
-      applyVideoOrientation(this.video);
-      
-      let ZX=null;try{ZX=await loadZX();}catch(e){ZX=null;}
-      if(ZX&&ZX.BrowserMultiFormatReader){
-        try{
-          const hints=new Map(),F=ZX.BarcodeFormat,H=ZX.DecodeHintType;
-          if(F&&H){
-            const f=[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE].filter(x=>x!==undefined);
-            hints.set(H.POSSIBLE_FORMATS,f);hints.set(H.TRY_HARDER,true);
-          }
-          this.reader=new ZX.BrowserMultiFormatReader(hints,220);
-          const cb=r=>{
-            if(!r||!this.active)return;
-            let f=null;try{f=ZX.BarcodeFormat[r.getBarcodeFormat()];}catch(e){}
-            this.hit(r.getText(),f?String(f).replace('_','-'):null);
-          };
-          
-          // Используем decodeFromStream с явной передачей видео элемента
-          if(typeof this.reader.decodeFromStream==='function') {
-            await this.reader.decodeFromStream(this.stream, this.video, cb);
-          } else {
-            await this.reader.decodeFromConstraints({video:true}, this.video, cb);
-          }
-          this.engine='ZXing';
-        }catch(e){this.reader=null;await this.nativeLoop();}
-      }else await this.nativeLoop();
-      
-      try{await this.video.play();}catch(e){}
+      this.active=true;this.startedAt=performance.now();this.ticks=0;this.hintShown=false;this.rotFirst=false;
+      this.status('Запуск декодера…');
+      try{this.video.srcObject=this.stream;await this.video.play();}catch(e){}
+      await this.initEngine();
       this.busy=false;
-      if($('#scanError').hidden){this.status('Наведите камеру на штрих-код');$('#engineVal').textContent=this.engine;await this.controls();}
+      if($('#scanError').hidden){
+        this.status('Наведите камеру на штрих-код');
+        $('#engineVal').textContent=this.engine;
+        await this.controls();
+        this.startLoop();
+      }
     },
-    async nativeLoop(){
-      if(!('BarcodeDetector' in window)){this.fail('Декодер недоступен','Библиотека сканера не загрузилась. Подключитесь к сети один раз или используйте демо-скан.');return;}
+
+    async initEngine(){
+      let ZX=null;try{ZX=await loadZX();}catch(e){ZX=null;}
+      if(ZX&&ZX.MultiFormatReader&&ZX.RGBLuminanceSource&&ZX.HybridBinarizer&&ZX.BinaryBitmap){
+        this.zx=ZX;
+        const hints=new Map(),F=ZX.BarcodeFormat,H=ZX.DecodeHintType;
+        if(F&&H){
+          const f=[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE].filter(x=>x!==undefined);
+          if(f.length)hints.set(H.POSSIBLE_FORMATS,f);
+          hints.set(H.TRY_HARDER,true);
+        }
+        this.reader=new ZX.MultiFormatReader();
+        this.reader.setHints(hints);
+        this.engine='ZXing · авто-поворот';
+        $('#orientVal').textContent='авто 0° / 90°';
+        return;
+      }
+      if('BarcodeDetector' in window){
+        try{
+          const sup=await window.BarcodeDetector.getSupportedFormats();
+          const want=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code'].filter(f=>sup.indexOf(f)>-1);
+          this.detector=new window.BarcodeDetector({formats:want.length?want:sup});
+          this.engine='BarcodeDetector';
+          $('#orientVal').textContent='системный декодер';
+          return;
+        }catch(e){}
+      }
+      this.fail('Декодер недоступен','Библиотека распознавания не загрузилась. Откройте приложение один раз с интернетом, используйте демо-скан или ручной ввод.');
+    },
+
+    ensureCanvas(){
+      if(this.base&&this.band)return;
+      this.base=document.createElement('canvas');
+      this.baseCtx=this.base.getContext('2d',{willReadFrequently:true});
+      this.band=document.createElement('canvas');
+      this.bandCtx=this.band.getContext('2d',{willReadFrequently:true});
+    },
+
+    /* Кадр → серый буфер. Кроп по центру рамки, каждые 6 тиков — полный кадр. */
+    capture(full){
+      const v=this.video,vw=v.videoWidth,vh=v.videoHeight;
+      if(!vw||!vh||v.readyState<2)return null;
+      this.ensureCanvas();
+      if(!this.baseCtx||!this.bandCtx)return null;
+      const k=Math.min(1,900/Math.max(vw,vh));
+      const bw=Math.max(2,Math.round(vw*k)),bh=Math.max(2,Math.round(vh*k));
+      if(this.base.width!==bw||this.base.height!==bh){this.base.width=bw;this.base.height=bh;}
+      try{this.baseCtx.drawImage(v,0,0,bw,bh);}catch(e){return null;}
+      let sx=0,sy=0,sw=bw,sh=bh;
+      if(!full){
+        sx=Math.round(bw*0.02);sw=Math.max(2,Math.round(bw*0.96));
+        sy=Math.round(bh*0.19);sh=Math.max(2,Math.round(bh*0.62));
+      }
+      if(this.band.width!==sw||this.band.height!==sh){this.band.width=sw;this.band.height=sh;}
+      this.bandCtx.drawImage(this.base,sx,sy,sw,sh,0,0,sw,sh);
+      let data;
+      try{data=this.bandCtx.getImageData(0,0,sw,sh).data;}catch(e){return null;}
+      const gray=new Uint8ClampedArray(sw*sh);
+      for(let i=0,p=0;i<gray.length;i++,p+=4)gray[i]=(data[p]+(data[p+1]<<1)+data[p+2])>>2;
+      return {gray,w:sw,h:sh};
+    },
+
+    /* Поворот серого буфера на 90° по часовой — без второго canvas и getImageData */
+    rotate(g){
+      const w=g.w,h=g.h,src=g.gray,out=new Uint8ClampedArray(w*h);
+      for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++)out[x*h+(h-1-y)]=src[row+x];}
+      return {gray:out,w:h,h:w};
+    },
+
+    decode(g,mode){
+      const ZX=this.zx;
+      if(!ZX||!this.reader||!g)return null;
       try{
-        this.video.srcObject=this.stream;
-        await this.video.play();
-        
-        // Применяем ориентацию после установки srcObject
-        applyVideoOrientation(this.video);
-        
-        const sup=await window.BarcodeDetector.getSupportedFormats();
-        const want=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code'].filter(f=>sup.indexOf(f)>-1);
-        this.detector=new window.BarcodeDetector({formats:want.length?want:sup});
-        this.engine='BarcodeDetector';
-        let last=0;
-        const loop=async t=>{
-          if(!this.active||!this.detector)return;
-          if(t-last>220){
-            last=t;
-            try{const c=await this.detector.detect(this.video);if(c&&c.length)this.hit(c[0].rawValue,String(c[0].format).toUpperCase());}catch(e){}
-          }
-          this.raf=requestAnimationFrame(loop);
-        };
-        this.raf=requestAnimationFrame(loop);
-      }catch(e){this.fail('Декодер недоступен','Не удалось запустить распознавание. Откройте демо-скан или введите код вручную.');}
+        let src=new ZX.RGBLuminanceSource(g.gray,g.w,g.h);
+        if(mode==='invert'&&src.invert)src=src.invert();
+        const bin=(mode==='global'&&ZX.GlobalHistogramBinarizer)
+          ? new ZX.GlobalHistogramBinarizer(src)
+          : new ZX.HybridBinarizer(src);
+        const res=this.reader.decodeWithState(new ZX.BinaryBitmap(bin));
+        if(res){
+          let f=null;try{f=ZX.BarcodeFormat[res.getBarcodeFormat()];}catch(e){}
+          return {text:res.getText(),format:f?String(f).replace(/_/g,'-'):null};
+        }
+      }catch(e){/* NotFoundException / ChecksumException — обычный промах кадра */}
+      finally{try{this.reader.reset();}catch(e){}}
+      return null;
     },
+
+    startLoop(){
+      if(this.raf)cancelAnimationFrame(this.raf);
+      this.lastScan=0;
+      this._loop=t=>{
+        if(!this.active||this.demo)return;
+        this.raf=requestAnimationFrame(this._loop);
+        if(this.scanning||t-this.lastScan<130)return;
+        this.lastScan=t;this.ticks++;
+        if(!this.hintShown&&t-this.startedAt>9000){
+          this.hintShown=true;
+          this.hint('Не читается? Поверните код на 90°, подойдите ближе или включите фонарик');
+        }
+        const g=this.capture(this.ticks%6===0);
+        if(!g)return;
+        if(this.detector&&!this.reader){
+          this.scanning=true;
+          this.detector.detect(this.band).then(codes=>{
+            this.scanning=false;
+            if(this.active&&codes&&codes.length)this.hit(codes[0].rawValue,String(codes[0].format).toUpperCase());
+          }).catch(()=>{this.scanning=false;});
+          return;
+        }
+        if(!this.reader)return;
+        const rot=this.rotate(g);
+        const order=this.rotFirst?[{g:rot,r:true},{g:g,r:false}]:[{g:g,r:false},{g:rot,r:true}];
+        let hit=null,usedRot=false;
+        for(let i=0;i<order.length;i++){
+          hit=this.decode(order[i].g);
+          if(hit){usedRot=order[i].r;break;}
+        }
+        if(!hit&&this.ticks%3===0)hit=this.decode(g,'invert');
+        if(!hit&&this.ticks%4===0)hit=this.decode(g,'global');
+        if(hit){
+          this.rotFirst=usedRot;
+          $('#orientVal').textContent=usedRot?'авто · сработал 90°':'авто · сработал 0°';
+          this.hit(hit.text,hit.format);
+        }
+      };
+      this.raf=requestAnimationFrame(this._loop);
+    },
+
     startDemo(){
       this.stopStream();this.active=true;this.busy=false;this.demo=true;
       lastDemo=true;this.show();
       const free=DEMO.filter(d=>!byCode(ean13(d[0])));
-      const pick=(free.length?free:DEMO)[Math.floor(Math.random()*(free.length?free.length:DEMO.length))];
+      const pool=free.length?free:DEMO;
+      const pick=pool[Math.floor(Math.random()*pool.length)];
       const code=ean13(pick[0]);
       const card=$('#demoCard');
       card.hidden=false;
       card.innerHTML=barcodeSVG(code,70)+`<div class="demo-digits">${code}</div><div class="demo-name">${esc(pick[1])}</div>`;
       this.status('Демо-режим · распознавание…');
+      this.hint('Демонстрация без камеры: код сгенерирован локально');
       $('#engineVal').textContent='Демо';
       clearTimeout(this.demoTimer);
       this.demoTimer=setTimeout(()=>{if(this.active&&this.demo)this.hit(code,'EAN-13');},1500);
     },
+
     hit(text,format){
       const code=String(text||'').trim();if(!code)return;
       const now=Date.now();
@@ -1759,8 +1798,10 @@ assets/icon.svg · иконка</pre></div>
       const f=$('#scanFrame'),fl=$('#flash');
       f.classList.remove('is-hit');void f.offsetWidth;f.classList.add('is-hit');
       fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
-      setTimeout(()=>{this.stop();handleCode(code,format,true);},160);
+      this.status('Код считан · '+code);
+      setTimeout(()=>{this.stop();handleCode(code,format,true);},170);
     },
+
     async controls(){
       const tr=this.stream&&this.stream.getVideoTracks()[0];
       let torch=false;
@@ -1789,13 +1830,17 @@ assets/icon.svg · иконка</pre></div>
       this.deviceId=nx.deviceId;this.stopStream();this.active=false;this.busy=false;
       await this.start();
     },
+
     stopStream(){
-      try{if(this.reader&&this.reader.reset)this.reader.reset();}catch(e){}
-      this.reader=null;
       if(this.raf){cancelAnimationFrame(this.raf);this.raf=0;}
-      this.detector=null;
+      this._loop=null;this.scanning=false;
+      try{if(this.reader&&this.reader.reset)this.reader.reset();}catch(e){}
+      this.reader=null;this.detector=null;this.zx=null;
       if(this.stream){this.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});this.stream=null;}
       try{this.video.srcObject=null;}catch(e){}
+      if(this.base){this.base.width=this.base.height=1;}
+      if(this.band){this.band.width=this.band.height=1;}
+      this.base=this.baseCtx=this.band=this.bandCtx=null;
       this.torch=false;$('#torchBtn').setAttribute('aria-pressed','false');
     },
     stop(){
@@ -1918,7 +1963,7 @@ assets/icon.svg · иконка</pre></div>
   let stageIdx=0;
   function updateStage(){
     const host=$('#stageBarcode');if(!host)return;
-    const pool=products.length?products:[{code:ean13(DEMO[0][0]),note:DEMO[0][1]}];
+    const pool=products.length?products:[{code:ean13(DEMO[0][0])}];
     const p=pool[stageIdx%pool.length];
     host.innerHTML=barcodeSVG(p.code,80)+`<div class="barcode-digits">${esc(p.code)}</div>`;
   }
@@ -1979,8 +2024,8 @@ assets/icon.svg · иконка</pre></div>
         saveViews();saveUI();renderViews();
         toast('Вид «'+(v?v.name:'')+'» удалён',{duration:2200});return;
       }
-      const app=e.target.closest('[data-view]');
-      if(app)applyView(app.dataset.view);
+      const chip=e.target.closest('[data-view]');
+      if(chip)applyView(chip.dataset.view);
     });
     $('#filterChips').addEventListener('click',e=>{
       const c=e.target.closest('[data-filter]');if(!c)return;
@@ -2138,20 +2183,6 @@ assets/icon.svg · иконка</pre></div>
     window.addEventListener('online',net);
     window.addEventListener('offline',net);
     window.addEventListener('pagehide',()=>scanner.stopStream());
-    
-    // Слушаем изменение ориентации для динамического обновления видео
-    window.addEventListener('orientationchange', () => {
-      if (scanner.active && scanner.video) {
-        setTimeout(() => applyVideoOrientation(scanner.video), 100);
-      }
-    });
-    
-    // Также слушаем resize для случаев поворота экрана
-    window.addEventListener('resize', () => {
-      if (scanner.active && scanner.video) {
-        setTimeout(() => applyVideoOrientation(scanner.video), 100);
-      }
-    });
   }
 
   /* ═══ СТАРТ ═══ */
@@ -2168,8 +2199,7 @@ assets/icon.svg · иконка</pre></div>
     });
     const v=store.read(K_VIEWS,[]);views=Array.isArray(v)?v:[];
 
-    viewport();icon();bind();net();clock();
-    if('serviceWorker' in navigator||location.protocol.indexOf('http')===0)initPWA();else initPWA();
+    viewport();icon();bind();net();clock();initPWA();
 
     const p=new URLSearchParams(location.search);
     go(p.get('view')||ui.view||'scan',true);
@@ -2178,7 +2208,7 @@ assets/icon.svg · иконка</pre></div>
     $('#installCard').hidden=standalone||settings.installHidden||window.innerWidth>=1024;
 
     renderAll();
-    setInterval(()=>{clock();},20000);
+    setInterval(clock,20000);
     setInterval(()=>{
       if(document.hidden||window.innerWidth<1024)return;
       stageIdx++;updateStage();
@@ -2196,13 +2226,3 @@ assets/icon.svg · иконка</pre></div>
 </script>
 </body>
 </html>
-
-
-              <script>
-                              aspectRatio: { ideal: 1.777 }, // 16:9
-frameRate: { ideal: 30 }
-
-
-              </script>
-                        </body>
-                        </html>
