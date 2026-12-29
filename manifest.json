@@ -1,38 +1,56 @@
 {
-  "id": "BiteRate",
-  "name": "BiteRate",
-  "short_name": "Сканер",
-  "description": "Офлайн-сканер штрих-кодов: оценка 1–5, заметка и экспорт в CSV. Все данные хранятся на устройстве.",
+  "id": "biterate",
+  "name": "BiteRate — сканер и оценки товаров",
+  "short_name": "BiteRate",
+  "description": "BiteRate — офлайн-сканер штрих-кодов: редактируемое дерево категорий, бренд, наименование, код, оценка 1–5, комментарий и дата добавления. Экспорт в CSV. Все данные хранятся на устройстве.",
   "lang": "ru",
   "dir": "ltr",
-  "start_url": "./index.html",
+  "start_url": "./index.html?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
-  "orientation": "portrait",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#000000",
-  "categories": ["productivity", "utilities", "shopping"],
+  "categories": ["food", "shopping", "productivity", "utilities"],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "icons": [
-    { 
-      "src": "assets/icon.svg", 
-      "sizes": "any", 
-      "type": "image/svg+xml", 
-      "purpose": "any" 
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     },
-    { 
-      "src": "assets/icon.svg", 
-      "sizes": "any", 
-      "type": "image/svg+xml", 
-      "purpose": "maskable" 
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
     {
+      "name": "Сканировать товар",
+      "short_name": "Сканер",
+      "description": "Открыть сканер штрих-кодов",
+      "url": "./index.html?view=scan",
+      "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
       "name": "История товаров",
       "short_name": "История",
-      "description": "Открыть список оценённых товаров",
+      "description": "Список оценённых товаров, поиск и фильтры",
       "url": "./index.html?view=history",
+      "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Категории",
+      "short_name": "Категории",
+      "description": "Редактируемое дерево категорий продуктов",
+      "url": "./index.html?view=cats",
       "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
     {
