@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Local Product Scanner">
+  <!-- Чёрный фон -->
+  <rect width="512" height="512" fill="#000000"/>
+
+  <!-- Штрих-код: чередование широких и узких полос -->
+  <g fill="#FFFFFF">
+    <rect x="132" y="150" width="12" height="212"/>
+    <rect x="152" y="150" width="6"  height="212"/>
+    <rect x="168" y="150" width="18" height="212"/>
+    <rect x="196" y="150" width="6"  height="212"/>
+    <rect x="212" y="150" width="12" height="212"/>
+    <rect x="234" y="150" width="24" height="212"/>
+    <rect x="268" y="150" width="6"  height="212"/>
+    <rect x="284" y="150" width="12" height="212"/>
+    <rect x="306" y="150" width="18" height="212"/>
+    <rect x="334" y="150" width="6"  height="212"/>
+    <rect x="350" y="150" width="12" height="212"/>
+    <rect x="372" y="150" width="8"  height="212"/>
+  </g>
+
+  <!-- Линия сканирования с точками по краям -->
+  <rect x="104" y="250" width="304" height="10" rx="5" fill="#FFFFFF"/>
+  <circle cx="104" cy="255" r="9" fill="#FFFFFF"/>
+  <circle cx="408" cy="255" r="9" fill="#FFFFFF"/>
+</svg>
