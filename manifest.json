@@ -1,5 +1,6 @@
 {
   "id": "biterate",
+  "version": "3.1.1",
   "name": "BiteRate — сканер и оценки товаров",
   "short_name": "BiteRate",
   "description": "BiteRate — офлайн-сканер штрих-кодов: редактируемое дерево категорий, бренд, наименование, код, оценка 1–5, комментарий и дата добавления. Экспорт в CSV. Все данные хранятся на устройстве.",
@@ -19,16 +20,34 @@
   },
   "icons": [
     {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "assets/apple-touch-icon.png?v=311",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "assets/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "maskable"
+      "purpose": "any"
     }
   ],
   "shortcuts": [
@@ -37,28 +56,28 @@
       "short_name": "Сканер",
       "description": "Открыть сканер штрих-кодов",
       "url": "./index.html?view=scan",
-      "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "История товаров",
       "short_name": "История",
       "description": "Список оценённых товаров, поиск и фильтры",
       "url": "./index.html?view=history",
-      "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Категории",
       "short_name": "Категории",
       "description": "Редактируемое дерево категорий продуктов",
       "url": "./index.html?view=cats",
-      "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Экспорт в CSV",
       "short_name": "CSV",
       "description": "Выгрузить products.csv",
       "url": "./index.html?view=data",
-      "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
