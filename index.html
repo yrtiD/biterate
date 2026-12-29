@@ -19,7 +19,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BiteRate</title>
+<title>Local Product Scanner</title>
 <meta name="description" content="Офлайн-сканер штрих-кодов: оценка 1–5, заметка и экспорт в CSV. Все данные остаются на устройстве.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="light">
@@ -30,7 +30,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/icon.svg" id="appleIcon">
 <style>
 /* ═══════════ TOKENS ═══════════ */
 *,*::before,*::after{box-sizing:border-box}
@@ -1605,6 +1605,29 @@ assets/icon.svg · иконка</pre></div>
     }).catch(e=>{zxPromise=null;throw e;});
     return zxPromise;
   }
+  
+  // Определяем текущую ориентацию устройства
+  function getOrientationAngle() {
+    if (window.screen && window.screen.orientation) {
+      return window.screen.orientation.angle || 0;
+    }
+    return window.orientation || 0;
+  }
+  
+  // Применяем CSS трансформацию к видео для корректного отображения
+  function applyVideoOrientation(videoEl) {
+    const angle = getOrientationAngle();
+    // Для портретного режима на iOS часто требуется поворот на 90 градусов
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const rotation = isPortrait ? 90 : 0;
+    
+    videoEl.style.transform = `rotate(${rotation}deg)`;
+    videoEl.style.transformOrigin = 'center center';
+    
+    // Также устанавливаем object-fit для правильного масштабирования
+    videoEl.style.objectFit = 'cover';
+  }
+  
   const scanner={
     el:$('#scanner'),video:$('#video'),reader:null,stream:null,active:false,busy:false,
     demo:false,demoTimer:0,deviceId:null,devices:[],torch:false,last:'',lastAt:0,raf:0,detector:null,engine:'—',
@@ -1626,10 +1649,27 @@ assets/icon.svg · иконка</pre></div>
       const secure=window.isSecureContext||['localhost','127.0.0.1'].indexOf(location.hostname)>-1;
       if(!secure){this.busy=false;this.fail('Нужен HTTPS','iOS Safari даёт доступ к камере только на защищённом соединении. Разместите файлы на GitHub Pages / Netlify / Vercel — или используйте демо-скан и ручной ввод.');return;}
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){this.busy=false;this.fail('Камера не поддерживается','Этот браузер не отдаёт видеопоток. Используйте демо-скан или ручной ввод.');return;}
+      
       try{
-        const v={width:{ideal:1280},height:{ideal:720}};
-        if(this.deviceId)v.deviceId={exact:this.deviceId};else v.facingMode={ideal:'environment'};
-        this.stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
+        // Запрашиваем видео с явным указанием ориентации
+        const constraints = {
+          video: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            facingMode: { ideal: 'environment' },
+            // Добавляем параметры для лучшей работы с ориентацией на iOS
+            aspectRatio: { ideal: 1.777 }, // 16:9
+            frameRate: { ideal: 30 }
+          },
+          audio: false
+        };
+        
+        // Если есть сохраненный deviceId, используем его
+        if(this.deviceId) {
+          constraints.video.deviceId = { exact: this.deviceId };
+        }
+        
+        this.stream = await navigator.mediaDevices.getUserMedia(constraints);
       }catch(err){
         this.busy=false;const n=err&&err.name;
         if(n==='NotAllowedError'||n==='SecurityError')this.fail('Доступ к камере запрещён','Настройки iPhone → Safari → Камера → «Разрешить». Затем нажмите «Повторить» или откройте демо-скан.');
@@ -1637,7 +1677,12 @@ assets/icon.svg · иконка</pre></div>
         else this.fail('Не удалось включить камеру',(err&&err.message)||'Неизвестная ошибка устройства.');
         return;
       }
+      
       this.active=true;this.status('Загрузка декодера…');
+      
+      // Применяем ориентацию к видео элементу
+      applyVideoOrientation(this.video);
+      
       let ZX=null;try{ZX=await loadZX();}catch(e){ZX=null;}
       if(ZX&&ZX.BrowserMultiFormatReader){
         try{
@@ -1652,11 +1697,17 @@ assets/icon.svg · иконка</pre></div>
             let f=null;try{f=ZX.BarcodeFormat[r.getBarcodeFormat()];}catch(e){}
             this.hit(r.getText(),f?String(f).replace('_','-'):null);
           };
-          if(typeof this.reader.decodeFromStream==='function')await this.reader.decodeFromStream(this.stream,this.video,cb);
-          else await this.reader.decodeFromConstraints({video:true},this.video,cb);
+          
+          // Используем decodeFromStream с явной передачей видео элемента
+          if(typeof this.reader.decodeFromStream==='function') {
+            await this.reader.decodeFromStream(this.stream, this.video, cb);
+          } else {
+            await this.reader.decodeFromConstraints({video:true}, this.video, cb);
+          }
           this.engine='ZXing';
         }catch(e){this.reader=null;await this.nativeLoop();}
       }else await this.nativeLoop();
+      
       try{await this.video.play();}catch(e){}
       this.busy=false;
       if($('#scanError').hidden){this.status('Наведите камеру на штрих-код');$('#engineVal').textContent=this.engine;await this.controls();}
@@ -1664,7 +1715,12 @@ assets/icon.svg · иконка</pre></div>
     async nativeLoop(){
       if(!('BarcodeDetector' in window)){this.fail('Декодер недоступен','Библиотека сканера не загрузилась. Подключитесь к сети один раз или используйте демо-скан.');return;}
       try{
-        this.video.srcObject=this.stream;await this.video.play();
+        this.video.srcObject=this.stream;
+        await this.video.play();
+        
+        // Применяем ориентацию после установки srcObject
+        applyVideoOrientation(this.video);
+        
         const sup=await window.BarcodeDetector.getSupportedFormats();
         const want=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code'].filter(f=>sup.indexOf(f)>-1);
         this.detector=new window.BarcodeDetector({formats:want.length?want:sup});
@@ -2082,6 +2138,20 @@ assets/icon.svg · иконка</pre></div>
     window.addEventListener('online',net);
     window.addEventListener('offline',net);
     window.addEventListener('pagehide',()=>scanner.stopStream());
+    
+    // Слушаем изменение ориентации для динамического обновления видео
+    window.addEventListener('orientationchange', () => {
+      if (scanner.active && scanner.video) {
+        setTimeout(() => applyVideoOrientation(scanner.video), 100);
+      }
+    });
+    
+    // Также слушаем resize для случаев поворота экрана
+    window.addEventListener('resize', () => {
+      if (scanner.active && scanner.video) {
+        setTimeout(() => applyVideoOrientation(scanner.video), 100);
+      }
+    });
   }
 
   /* ═══ СТАРТ ═══ */
@@ -2129,101 +2199,10 @@ assets/icon.svg · иконка</pre></div>
 
 
               <script>
-                              /* service-worker.js — офлайн-кэш Local Product Scanner v2 */
-const VERSION = 'lps-v2.0.0';
-const SHELL = VERSION + '-shell';
-const RUNTIME = VERSION + '-runtime';
-
-const SHELL_ASSETS = ['./', './index.html', './manifest.json', './assets/icon.svg'];
-const CDN_ASSETS = ['https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'];
-
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(SHELL);
-    await Promise.all(SHELL_ASSETS.map(async url => {
-      try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) {}
-    }));
-    await Promise.all(CDN_ASSETS.map(async url => {
-      try {
-        const res = await fetch(new Request(url, { mode: 'no-cors', cache: 'reload' }));
-        if (res) await cache.put(url, res);
-      } catch (e) {}
-    }));
-    self.skipWaiting();
-  })());
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== SHELL && k !== RUNTIME).map(k => caches.delete(k)));
-    await self.clients.claim();
-  })());
-});
-
-self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
-});
-
-async function cacheFirst(request, cacheName) {
-  const cache = await caches.open(cacheName);
-  const hit = await cache.match(request, { ignoreVary: true });
-  if (hit) {
-    fetch(request).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) cache.put(request, res.clone());
-    }).catch(() => {});
-    return hit;
-  }
-  try {
-    const res = await fetch(request);
-    if (res && (res.ok || res.type === 'opaque')) cache.put(request, res.clone());
-    return res;
-  } catch (e) {
-    try {
-      const fb = await fetch(new Request(request.url, { mode: 'no-cors' }));
-      if (fb) { cache.put(request, fb.clone()); return fb; }
-    } catch (e2) {}
-    return new Response('Offline resource unavailable', { status: 504, statusText: 'Offline' });
-  }
-}
-
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (!url.protocol.startsWith('http')) return;
-  if (request.headers.has('range')) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const res = await fetch(request);
-        const cache = await caches.open(SHELL);
-        cache.put('./index.html', res.clone());
-        return res;
-      } catch (e) {
-        const cache = await caches.open(SHELL);
-        const hit = (await cache.match('./index.html')) || (await cache.match('./'));
-        return hit || new Response('<h1>Офлайн</h1><p>Откройте приложение один раз с интернетом.</p>', {
-          headers: { 'Content-Type': 'text/html; charset=utf-8' }
-        });
-      }
-    })());
-    return;
-  }
-
-  if (url.origin === self.location.origin) {
-    event.respondWith(cacheFirst(request, SHELL));
-    return;
-  }
-
-  if (CDN_ASSETS.some(asset => request.url.startsWith(asset.split('@')[0]))) {
-    event.respondWith(cacheFirst(request, RUNTIME));
-  }
-});
+                              aspectRatio: { ideal: 1.777 }, // 16:9
+frameRate: { ideal: 30 }
 
 
               </script>
                         </body>
                         </html>
-                    
