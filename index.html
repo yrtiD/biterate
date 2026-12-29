@@ -2420,20 +2420,7 @@ textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
     window.addEventListener('resize',apply);
     window.addEventListener('orientationchange',()=>setTimeout(apply,250));
   }
-  function icon(){
-    try{
-      const s=180,c=document.createElement('canvas');c.width=s;c.height=s;
-      const x=c.getContext('2d');if(!x)return;
-      x.fillStyle='#000';x.fillRect(0,0,s,s);
-      const bars=[3,1,2,1,4,1,1,3,2,1,3,1,2,4,1,2],u=4,g=4;
-      let total=0;bars.forEach(w=>total+=w*u+g);total-=g;
-      let px=(s-total)/2;x.fillStyle='#fff';
-      bars.forEach(w=>{x.fillRect(px,52,w*u,76);px+=w*u+g;});
-      x.fillRect(28,88,s-56,4);
-      const url=c.toDataURL('image/png');
-      if(url.length>100)$('#appleIcon').href=url;
-    }catch(e){}
-  }
+  function icon(){ /* PNG-иконки подключены статически в <head>; data:URL iOS не принимает */ }
   let stageIdx=0;
   function updateStage(){
     const host=$('#stageBarcode');if(!host)return;
